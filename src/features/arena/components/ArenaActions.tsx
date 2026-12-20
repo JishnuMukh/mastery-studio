@@ -1,0 +1,55 @@
+import { ChevronLeft, ChevronRight, SkipBack } from 'lucide-react'
+import { useStudy } from '@/app/providers/StudyProvider'
+import { Button } from '@/components/ui/Button'
+import { Kbd } from '@/components/ui/Kbd'
+import { cn } from '@/lib/cn'
+import { useArena } from '../model/ArenaSessionProvider'
+
+/** Previous / primary action / jump controls. `layout="bar"` is the phone variant. */
+export function ArenaActions({ layout = 'inline' }: { layout?: 'inline' | 'bar' }) {
+  const { state } = useStudy()
+  const { session, response, check, next, prev, jumpToFirst } = useArena()
+  const last = session.index === session.questionIds.length - 1
+  const exam = state.mode === 'exam'
+  const needsCheck = !exam && !response.checked
+
+  const primaryLabel = needsCheck ? 'Check answer' : last ? (exam ? 'Finish exam' : 'Finish session') : 'Next question'
+  const primary = needsCheck ? check : next
+  const primaryDisabled = needsCheck && response.selected === null
+
+  if (layout === 'bar') {
+    return (
+      <div className="fixed inset-x-0 bottom-[calc(60px+env(safe-area-inset-bottom))] z-20 flex items-center gap-2 border-t border-line bg-canvas px-3 py-2.5 md:hidden">
+        <Button size="icon" aria-label="Previous question" onClick={prev} disabled={session.index === 0}>
+          <ChevronLeft aria-hidden />
+        </Button>
+        <Button size="icon" aria-label="Jump to question 1" onClick={jumpToFirst} disabled={session.index === 0}>
+          <SkipBack aria-hidden />
+        </Button>
+        <Button variant="primary" size="lg" className="flex-1" onClick={primary} disabled={primaryDisabled}>
+          {primaryLabel}
+          {needsCheck ? null : <ChevronRight aria-hidden />}
+        </Button>
+      </div>
+    )
+  }
+
+  return (
+    <div className={cn('mt-8 hidden items-center gap-2 md:flex')}>
+      <Button onClick={prev} disabled={session.index === 0} aria-keyshortcuts="ArrowLeft">
+        <ChevronLeft aria-hidden />
+        Previous
+      </Button>
+      <Button variant="ghost" onClick={jumpToFirst} disabled={session.index === 0}>
+        <SkipBack aria-hidden />
+        Jump to Q1
+      </Button>
+      <div className="flex-1" />
+      {needsCheck && response.selected === null ? <span className="mr-2 text-[13px] text-ink-faint">Choose an answer with 1–4</span> : null}
+      <Button variant="primary" size="lg" onClick={primary} disabled={primaryDisabled} aria-keyshortcuts={needsCheck ? 'Enter' : '5 ArrowRight'}>
+        {primaryLabel}
+        <Kbd className="border-transparent bg-[color-mix(in_oklch,var(--primary-fg)_16%,transparent)] text-primary-fg">{needsCheck ? '↵' : '5'}</Kbd>
+      </Button>
+    </div>
+  )
+}

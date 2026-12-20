@@ -1,0 +1,102 @@
+import { Check, X } from 'lucide-react'
+import { motion } from 'motion/react'
+import { useRef, type KeyboardEvent } from 'react'
+import { cn } from '@/lib/cn'
+import { typeset } from '@/lib/format'
+import type { OptionIndex, Question } from '@/types/deck'
+import type { QuestionResponse } from '../model/session'
+
+type OptionState = 'idle' | 'selected' | 'correct' | 'incorrect' | 'muted' | 'missed'
+
+function stateFor(i: number, q: Question, r: QuestionResponse): OptionState {
+  if (!r.checked) return r.selected === i ? 'selected' : 'idle'
+  if (i === q.answerIndex) return r.selected === i ? 'correct' : 'missed'
+  if (r.selected === i) return 'incorrect'
+  return 'muted'
+}
+
+const rowTone: Record<OptionState, string> = {
+  idle: 'border-line bg-surface hover:border-line-strong hover:bg-surface-raised',
+  selected: 'border-ink bg-surface-raised shadow-[0_0_0_1px_var(--ink)]',
+  correct: 'border-success-line bg-success-soft shadow-[0_0_0_1px_var(--success-line)]',
+  missed: 'border-success-line border-dashed bg-surface',
+  incorrect: 'border-danger-line bg-danger-soft shadow-[0_0_0_1px_var(--danger-line)]',
+  muted: 'border-line bg-surface opacity-55',
+}
+
+const capTone: Record<OptionState, string> = {
+  idle: 'border-line-strong text-ink-muted group-hover:border-ink-faint group-hover:text-ink',
+  selected: 'border-ink bg-ink text-primary-fg',
+  correct: 'border-success bg-success text-primary-fg dark:text-[var(--canvas)]',
+  missed: 'border-success-line text-success',
+  incorrect: 'border-danger bg-danger text-primary-fg dark:text-[var(--canvas)]',
+  muted: 'border-line text-ink-faint',
+}
+
+interface AnswerOptionsProps {
+  question: Question
+  response: QuestionResponse
+  onSelect: (i: OptionIndex) => void
+  labelledBy: string
+}
+
+/** Four answer rows with radio semantics; Up/Down move focus, 1–4 choose globally. */
+export function AnswerOptions({ question, response, onSelect, labelledBy }: AnswerOptionsProps) {
+  const refs = useRef<(HTMLButtonElement | null)[]>([])
+  const locked = response.checked
+  const focusIndex = response.selected ?? 0
+
+  function onKeyDown(e: KeyboardEvent<HTMLDivElement>) {
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return
+    e.preventDefault()
+    const current = refs.current.findIndex((el) => el === document.activeElement)
+    const next = (Math.max(current, 0) + (e.key === 'ArrowDown' ? 1 : 3)) % 4
+    refs.current[next]?.focus()
+  }
+
+  return (
+    <div role="radiogroup" aria-labelledby={labelledBy} aria-readonly={locked || undefined} onKeyDown={onKeyDown} className="grid gap-2.5">
+      {question.options.map((text, i) => {
+        const state = stateFor(i, question, response)
+        const selected = response.selected === i
+        return (
+          <motion.button
+            key={`${question.id}-${i}`}
+            ref={(el) => {
+              refs.current[i] = el
+            }}
+            type="button"
+            role="radio"
+            data-answer-option
+            aria-checked={selected}
+            aria-keyshortcuts={String(i + 1)}
+            tabIndex={i === focusIndex ? 0 : -1}
+            onClick={() => !locked && onSelect(i as OptionIndex)}
+            whileTap={locked ? undefined : { scale: 0.992 }}
+            initial={{ opacity: 0, y: 4 }}
+            animate={{ opacity: 1, y: 0, transition: { delay: 0.03 * i, duration: 0.2 } }}
+            className={cn(
+              'group flex min-h-14 w-full items-center gap-3.5 rounded-[10px] border px-3.5 py-3 text-left transition-[border-color,background-color,box-shadow,opacity] duration-150 sm:px-4',
+              rowTone[state],
+              locked && 'cursor-default',
+            )}
+          >
+            <motion.span
+              key={state}
+              initial={state === 'selected' || state === 'correct' || state === 'incorrect' ? { scale: 0.7 } : false}
+              animate={{ scale: 1 }}
+              transition={{ type: 'spring', stiffness: 600, damping: 24 }}
+              className={cn('grid size-7 shrink-0 place-items-center rounded-md border font-mono text-[13px] font-semibold transition-colors', capTone[state])}
+              aria-hidden
+            >
+              {state === 'correct' || state === 'missed' ? <Check className="size-4" /> : state === 'incorrect' ? <X className="size-4" /> : i + 1}
+            </motion.span>
+            <span className="min-w-0 flex-1 text-[15px] leading-snug text-ink sm:text-base">{typeset(text)}</span>
+            {state === 'missed' ? <span className="shrink-0 text-xs font-medium text-success">Correct answer</span> : null}
+            {state === 'incorrect' ? <span className="shrink-0 text-xs font-medium text-danger">Your answer</span> : null}
+          </motion.button>
+        )
+      })}
+    </div>
+  )
+}

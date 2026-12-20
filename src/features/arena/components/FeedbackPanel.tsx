@@ -1,0 +1,85 @@
+import { ChevronDown, CircleCheck, CircleX, TriangleAlert } from 'lucide-react'
+import { AnimatePresence, motion } from 'motion/react'
+import { Link } from 'react-router'
+import { useStudy } from '@/app/providers/StudyProvider'
+import { cn } from '@/lib/cn'
+import { formatClock, typeset } from '@/lib/format'
+import type { Question } from '@/types/deck'
+import type { QuestionResponse } from '../model/session'
+
+interface FeedbackPanelProps {
+  question: Question
+  response: QuestionResponse
+  explanationOpen: boolean
+  onToggleExplanation: () => void
+}
+
+/** Result, explanation and trap note shown once an answer is checked. */
+export function FeedbackPanel({ question, response, explanationOpen, onToggleExplanation }: FeedbackPanelProps) {
+  const { deck } = useStudy()
+  const correct = response.selected === question.answerIndex
+  const relatedTrap = deck.traps.find((t) => t.relatedQuestionId === question.id)
+  const explanationId = `explanation-${question.id}`
+
+  return (
+    <motion.section
+      aria-label="Answer feedback"
+      initial={{ opacity: 0, y: 6 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.24, ease: [0.25, 1, 0.5, 1] }}
+      className="mt-8 border-t border-line pt-6"
+    >
+      <div role="status" className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <span className={cn('inline-flex items-center gap-2 text-[15px] font-semibold', correct ? 'text-success' : 'text-danger')}>
+          {correct ? <CircleCheck className="size-5" aria-hidden /> : <CircleX className="size-5" aria-hidden />}
+          {correct ? 'Correct' : `Not quite. The answer is option ${question.answerIndex + 1}.`}
+        </span>
+        <span className="font-mono text-xs text-ink-faint tabular">Answered in {formatClock(response.elapsedMs)}</span>
+      </div>
+
+      <div className="mt-5">
+        <button
+          type="button"
+          onClick={onToggleExplanation}
+          aria-expanded={explanationOpen}
+          aria-controls={explanationId}
+          aria-keyshortcuts="E"
+          className="group inline-flex items-center gap-1.5 text-[13px] font-semibold text-ink"
+        >
+          Explanation
+          <ChevronDown className={cn('size-4 text-ink-faint transition-transform duration-200', explanationOpen && 'rotate-180')} aria-hidden />
+        </button>
+        <AnimatePresence initial={false}>
+          {explanationOpen ? (
+            <motion.div
+              id={explanationId}
+              key="explanation"
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: 'auto', opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              transition={{ duration: 0.22, ease: [0.25, 1, 0.5, 1] }}
+              className="overflow-hidden"
+            >
+              <p className="max-w-[62ch] pt-2.5 font-serif text-[1.075rem] leading-[1.65] text-ink">{typeset(question.explanation)}</p>
+            </motion.div>
+          ) : null}
+        </AnimatePresence>
+      </div>
+
+      {question.trap ? (
+        <aside aria-label="Trap note" className="mt-6 rounded-r-lg border-l-2 border-caution bg-caution-soft py-3.5 pr-4 pl-4">
+          <p className="flex items-center gap-2 text-[13px] font-semibold text-caution">
+            <TriangleAlert className="size-4" aria-hidden />
+            Trap: {question.trap.title}
+          </p>
+          <p className="mt-1.5 max-w-[62ch] text-sm leading-relaxed text-ink">{typeset(question.trap.note)}</p>
+          {relatedTrap ? (
+            <Link to={`/traps#${relatedTrap.id}`} className="mt-2 inline-flex text-[13px] font-medium text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink">
+              Revise this in the Trap Sheet
+            </Link>
+          ) : null}
+        </aside>
+      ) : null}
+    </motion.section>
+  )
+}

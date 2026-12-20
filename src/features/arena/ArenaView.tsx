@@ -1,0 +1,90 @@
+import { BookmarkPlus, SearchX } from 'lucide-react'
+import { useEffect, useRef } from 'react'
+import { useSearchParams } from 'react-router'
+import { useStudy } from '@/app/providers/StudyProvider'
+import { EmptyState } from '@/components/shared/EmptyState'
+import { Button } from '@/components/ui/Button'
+import { ArenaActions } from './components/ArenaActions'
+import { ArenaToolbar } from './components/ArenaToolbar'
+import { QuestionMap } from './components/QuestionMap'
+import { QuestionSheet } from './components/QuestionSheet'
+import { SessionStrip } from './components/SessionStrip'
+import { SessionSummary } from './components/SessionSummary'
+import { useArenaKeyboard } from './hooks/useArenaKeyboard'
+import { useArena } from './model/ArenaSessionProvider'
+
+/** Keeps `?topic=` in the URL in step with the selected topic, both ways. */
+function useTopicParam() {
+  const [params, setParams] = useSearchParams()
+  const { deck, state, setTopic } = useStudy()
+  const param = params.get('topic')
+
+  useEffect(() => {
+    if (param && param !== state.topicId && (param === 'all' || deck.topics.some((t) => t.id === param))) setTopic(param)
+    // Only react to the URL changing.
+  }, [param])
+
+  // Write to the URL only when the topic itself changes, never on mount,
+  // so an incoming ?topic= link is applied rather than overwritten.
+  const lastTopic = useRef(state.topicId)
+  useEffect(() => {
+    if (lastTopic.current === state.topicId) return
+    lastTopic.current = state.topicId
+    const want = state.topicId === 'all' ? null : state.topicId
+    if (want !== param) setParams(want ? { topic: want } : {}, { replace: true })
+  }, [state.topicId])
+}
+
+export function ArenaView() {
+  const { state, setMode, setTopic } = useStudy()
+  const { session } = useArena()
+  useTopicParam()
+  useArenaKeyboard(true)
+
+  const empty = session.questionIds.length === 0
+  const done = session.completedAt !== null
+
+  return (
+    <div className="flex flex-1 flex-col">
+      <ArenaToolbar />
+      {empty ? (
+        <div className="border-t border-line">
+          {state.mode === 'review' ? (
+            <EmptyState
+              className="py-20"
+              icon={<BookmarkPlus />}
+              title="No bookmarked questions here yet"
+              body="Review mode replays the questions you bookmark. Press B on any question in Practice mode to add it."
+              action={
+                <Button variant="primary" onClick={() => setMode('practice')}>
+                  Switch to Practice mode
+                </Button>
+              }
+            />
+          ) : (
+            <EmptyState
+              className="py-20"
+              icon={<SearchX />}
+              title="This topic has no questions yet"
+              body="Choose another topic, or practise every topic in the deck at once."
+              action={<Button onClick={() => setTopic('all')}>Practise all topics</Button>}
+            />
+          )}
+        </div>
+      ) : (
+        <>
+          <SessionStrip />
+          <div className="mx-auto flex w-full max-w-[76rem] flex-1 gap-12 px-4 pt-8 pb-28 sm:pt-10 md:pb-16 lg:px-10">
+            <div className="min-w-0 flex-1">
+              <div className="mx-auto max-w-[47rem]">{done ? <SessionSummary /> : <QuestionSheet />}</div>
+            </div>
+            <aside aria-label="Session overview" className="sticky top-[8.5rem] hidden w-56 shrink-0 self-start xl:block">
+              <QuestionMap />
+            </aside>
+          </div>
+          {done ? null : <ArenaActions layout="bar" />}
+        </>
+      )}
+    </div>
+  )
+}
