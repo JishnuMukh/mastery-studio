@@ -15,7 +15,14 @@ export function examCountdown(examDate?: string) {
 }
 
 /** Deck picker. `variant` controls the trigger; the menu is shared. */
-export function DeckSwitcher({ variant = 'block', align = 'start' }: { variant?: 'block' | 'compact' | 'icon'; align?: 'start' | 'end' }) {
+interface DeckSwitcherProps {
+  variant?: 'block' | 'compact' | 'icon'
+  align?: 'start' | 'end'
+  /** Compact trigger only: show the full deck title instead of the short one. */
+  fullTitle?: boolean
+}
+
+export function DeckSwitcher({ variant = 'block', align = 'start', fullTitle = false }: DeckSwitcherProps) {
   const { deck, decks, setDeck } = useStudy()
 
   let trigger: ReactNode
@@ -31,7 +38,9 @@ export function DeckSwitcher({ variant = 'block', align = 'start' }: { variant?:
           ))}
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-[13px] font-semibold text-ink">{deck.title}</span>
+          <span className="line-clamp-2 block text-[13px] leading-snug font-semibold text-ink" title={deck.title}>
+            {deck.title}
+          </span>
           <span className="block truncate text-xs text-ink-muted">{examCountdown(deck.examDate)}</span>
         </span>
         <ChevronsUpDown className="size-4 shrink-0 text-ink-faint group-hover:text-ink-muted" aria-hidden />
@@ -48,7 +57,7 @@ export function DeckSwitcher({ variant = 'block', align = 'start' }: { variant?:
           variant === 'icon' && 'size-9 justify-center px-0',
         )}
       >
-        {variant === 'compact' ? <span className="truncate">{deck.shortTitle}</span> : null}
+        {variant === 'compact' ? <span className="truncate">{fullTitle ? deck.title : deck.shortTitle}</span> : null}
         <ChevronsUpDown className="size-3.5 shrink-0 text-ink-faint" aria-hidden />
       </button>
     )

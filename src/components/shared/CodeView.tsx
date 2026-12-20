@@ -8,14 +8,14 @@ export function CodeView({ code, language, className }: { code: string; language
       <figcaption className="flex items-center justify-between border-b border-editor-line px-3.5 py-1.5 text-[11px] font-medium text-editor-faint">
         <span translate="no">{language}</span>
       </figcaption>
-      <pre className="overflow-x-auto py-3 font-mono text-[13px] leading-[1.7]" translate="no">
+      <pre className="py-3 font-mono text-[13px] leading-[1.7]" translate="no">
         <code className="grid">
           {lines.map((line, i) => (
             <span key={i} className="grid grid-cols-[2.75rem_1fr] pr-4">
               <span className="pr-3 text-right text-editor-faint select-none tabular" aria-hidden>
                 {i + 1}
               </span>
-              <span className="whitespace-pre">{line || ' '}</span>
+              <span className="whitespace-pre-wrap [overflow-wrap:anywhere]">{line || ' '}</span>
             </span>
           ))}
         </code>

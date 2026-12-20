@@ -67,8 +67,9 @@ export function QuestionSheet() {
           {response.checked ? (
             <FeedbackPanel question={current} response={response} explanationOpen={session.explanationOpen} onToggleExplanation={() => toggleExplanation()} />
           ) : null}
-          <ArenaActions />
         </div>
+        {/* Outside the options wrapper so it can stay pinned while a long question scrolls. */}
+        <ArenaActions className="sm:ml-[4.75rem]" />
       </motion.article>
     </AnimatePresence>
   )

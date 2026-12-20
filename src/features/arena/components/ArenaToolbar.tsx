@@ -17,7 +17,7 @@ export function ArenaToolbar() {
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
         <div className="hidden min-w-0 items-center gap-2 md:flex">
           <span className="text-[13px] text-ink-faint">Deck</span>
-          <DeckSwitcher variant="compact" />
+          <DeckSwitcher variant="compact" fullTitle />
           <span className="hidden text-[13px] text-ink-faint sm:inline">{modeMeta[state.mode].blurb}</span>
         </div>
         <SegmentedControl

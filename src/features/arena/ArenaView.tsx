@@ -45,7 +45,7 @@ export function ArenaView() {
   const done = session.completedAt !== null
 
   return (
-    <div className="flex flex-1 flex-col">
+    <div data-arena className="flex flex-1 flex-col">
       <ArenaToolbar />
       {empty ? (
         <div className="border-t border-line">

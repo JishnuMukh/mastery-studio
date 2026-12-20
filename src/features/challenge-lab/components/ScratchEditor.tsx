@@ -1,5 +1,5 @@
 import { RotateCcw } from 'lucide-react'
-import { useId, useRef, useState, type KeyboardEvent } from 'react'
+import { Fragment, useId, useRef, useState, type KeyboardEvent } from 'react'
 import { cn } from '@/lib/cn'
 
 interface ScratchEditorProps {
@@ -18,10 +18,11 @@ interface ScratchEditorProps {
 export function ScratchEditor({ value, onChange, onReset, language, label }: ScratchEditorProps) {
   const id = useId()
   const area = useRef<HTMLTextAreaElement>(null)
-  const gutter = useRef<HTMLDivElement>(null)
   const [cursor, setCursor] = useState({ line: 1, col: 1 })
   const indent = language === 'python' ? '    ' : '  '
-  const lineCount = value.split('\n').length
+  const lines = value.split('\n')
+  // Shared by the textarea and its mirror so both wrap at exactly the same points.
+  const textClass = cn('px-4 text-[13.5px] leading-[1.7] whitespace-pre-wrap [overflow-wrap:anywhere] [tab-size:4]', language !== 'notes' ? 'font-mono' : 'font-sans')
   const isCode = language !== 'notes'
 
   function updateCursor() {
@@ -55,40 +56,52 @@ export function ScratchEditor({ value, onChange, onReset, language, label }: Scr
       <label htmlFor={id} className="sr-only">
         {label}
       </label>
-      <div className="relative flex min-h-[18rem] flex-1 overflow-hidden">
-        <div ref={gutter} aria-hidden className="w-12 shrink-0 overflow-hidden border-r border-editor-line bg-editor-gutter py-3 text-right font-mono text-[12.5px] leading-[1.7] text-editor-faint select-none">
-          {Array.from({ length: lineCount }, (_, i) => (
-            <div key={i} className={cn('pr-3 tabular', cursor.line === i + 1 && 'text-editor-ink')}>
-              {i + 1}
-            </div>
+      {/*
+        Soft-wrapping editor. Each logical line is mirrored (invisibly) in a grid row
+        beside its number, so a wrapped line makes its number row taller and the
+        gutter stays aligned. The textarea sits on top and grows with the mirror;
+        the outer box does the scrolling.
+      */}
+      <div className="relative min-h-[18rem] flex-1 overflow-x-hidden overflow-y-auto overscroll-contain">
+        <div className="relative grid min-h-full grid-cols-[3rem_minmax(0,1fr)] content-start py-3">
+          <div aria-hidden className="pointer-events-none absolute inset-y-0 left-0 w-12 border-r border-editor-line bg-editor-gutter" />
+          {lines.map((line, i) => (
+            <Fragment key={i}>
+              <div
+                aria-hidden
+                className={cn('relative pr-3 text-right font-mono text-[12px] leading-[calc(13.5px*1.7)] text-editor-faint tabular select-none', cursor.line === i + 1 && 'text-editor-ink')}
+              >
+                {i + 1}
+              </div>
+              <div aria-hidden className={cn(textClass, 'invisible')}>
+                {line || ' '}
+              </div>
+            </Fragment>
           ))}
+          <textarea
+            id={id}
+            ref={area}
+            name="scratchpad"
+            value={value}
+            spellCheck={!isCode}
+            autoCapitalize="off"
+            autoComplete="off"
+            autoCorrect="off"
+            wrap="soft"
+            onChange={(e) => {
+              onChange(e.target.value)
+              updateCursor()
+            }}
+            onKeyDown={onKeyDown}
+            onKeyUp={updateCursor}
+            onClick={updateCursor}
+            aria-describedby={`${id}-hint`}
+            className={cn(
+              textClass,
+              'absolute inset-y-0 right-0 left-12 h-full resize-none overflow-hidden bg-transparent py-3 text-editor-ink caret-[oklch(0.82_0.12_78)] outline-none focus-visible:outline-none',
+            )}
+          />
         </div>
-        <textarea
-          id={id}
-          ref={area}
-          name="scratchpad"
-          value={value}
-          spellCheck={!isCode}
-          autoCapitalize="off"
-          autoComplete="off"
-          autoCorrect="off"
-          wrap={isCode ? 'off' : 'soft'}
-          onChange={(e) => {
-            onChange(e.target.value)
-            updateCursor()
-          }}
-          onKeyDown={onKeyDown}
-          onKeyUp={updateCursor}
-          onClick={updateCursor}
-          onScroll={(e) => {
-            if (gutter.current) gutter.current.scrollTop = e.currentTarget.scrollTop
-          }}
-          aria-describedby={`${id}-hint`}
-          className={cn(
-            'min-w-0 flex-1 resize-none bg-transparent px-4 py-3 text-[13.5px] leading-[1.7] text-editor-ink caret-[oklch(0.82_0.12_78)] outline-none placeholder:text-editor-faint focus-visible:outline-none',
-            isCode ? 'font-mono whitespace-pre' : 'font-sans',
-          )}
-        />
       </div>
       <div className="flex h-8 min-w-0 items-center gap-4 overflow-hidden border-t border-editor-line bg-editor-gutter px-3 text-[11.5px] text-editor-faint">
         <span className="font-medium text-editor-ink" translate="no">
