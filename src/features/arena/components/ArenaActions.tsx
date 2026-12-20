@@ -8,7 +8,8 @@ import { useArena } from '../model/ArenaSessionProvider'
 /** Previous / primary action / jump controls. `layout="bar"` is the phone variant. */
 export function ArenaActions({ layout = 'inline', className }: { layout?: 'inline' | 'bar'; className?: string }) {
   const { state } = useStudy()
-  const { session, response, check, next, prev, jumpToFirst } = useArena()
+  const { session, response, current, check, next, prev, jumpToFirst } = useArena()
+  const fiveAdvances = (current?.options.length ?? 4) < 5
   const last = session.index === session.questionIds.length - 1
   const exam = state.mode === 'exam'
   const needsCheck = !exam && !response.checked
@@ -45,10 +46,10 @@ export function ArenaActions({ layout = 'inline', className }: { layout?: 'inlin
         Jump to Q1
       </Button>
       <div className="flex-1" />
-      {needsCheck && response.selected === null ? <span className="mr-2 text-[13px] text-ink-faint">Choose an answer with 1–4</span> : null}
-      <Button data-arena-primary variant="primary" size="lg" onClick={primary} disabled={primaryDisabled} aria-keyshortcuts={needsCheck ? 'Enter' : '5 ArrowRight'}>
+      {needsCheck && response.selected === null ? <span className="mr-2 text-[13px] text-ink-faint">Choose an answer with 1–{current?.options.length ?? 4}</span> : null}
+      <Button data-arena-primary variant="primary" size="lg" onClick={primary} disabled={primaryDisabled} aria-keyshortcuts={needsCheck ? 'Enter' : fiveAdvances ? '5 ArrowRight' : 'ArrowRight'}>
         {primaryLabel}
-        <Kbd className="border-transparent bg-[color-mix(in_oklch,var(--primary-fg)_16%,transparent)] text-primary-fg">{needsCheck ? '↵' : '5'}</Kbd>
+        <Kbd className="border-transparent bg-[color-mix(in_oklch,var(--primary-fg)_16%,transparent)] text-primary-fg">{needsCheck ? '↵' : fiveAdvances ? '5' : '→'}</Kbd>
       </Button>
     </div>
   )

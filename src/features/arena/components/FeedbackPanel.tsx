@@ -37,6 +37,7 @@ export function FeedbackPanel({ question, response, explanationOpen, onToggleExp
         <span className="font-mono text-xs text-ink-faint tabular">Answered in {formatClock(response.elapsedMs)}</span>
       </div>
 
+      {question.explanation ? (
       <div className="mt-5">
         <button
           type="button"
@@ -65,6 +66,7 @@ export function FeedbackPanel({ question, response, explanationOpen, onToggleExp
           ) : null}
         </AnimatePresence>
       </div>
+      ) : null}
 
       {question.trap ? (
         <aside aria-label="Trap note" className="mt-6 rounded-r-lg border-l-2 border-caution bg-caution-soft py-3.5 pr-4 pl-4">

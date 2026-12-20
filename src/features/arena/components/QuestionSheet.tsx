@@ -34,7 +34,7 @@ export function QuestionSheet() {
             <div className="min-w-0">
               <p className="truncate text-[13px] font-semibold text-accent-ink">{topic.name}</p>
               <div className="flex items-center gap-3 text-xs text-ink-muted">
-                <span>{topic.discipline}</span>
+                {topic.discipline ? <span>{topic.discipline}</span> : null}
                 <DifficultyMark difficulty={current.difficulty} />
               </div>
             </div>

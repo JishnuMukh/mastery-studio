@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import { Button } from '@/components/ui/Button'
-import { formatPercent, formatShortDate } from '@/lib/format'
+import { formatPercent, formatShortDate, formatMinutes } from '@/lib/format'
 import type { SessionRecord } from '@/types/progress'
 import { useChartTooltip } from './ChartTooltip'
 
 const H = 132
 
-/** Accuracy per recent session as columns with a target line; toggles to a table. */
+/** Accuracy per recent study day as columns with a target line; toggles to a table. */
 export function RecentSessions({ sessions, target }: { sessions: SessionRecord[]; target: number }) {
   const { ref, show, hide, node } = useChartTooltip()
   const [asTable, setAsTable] = useState(false)
@@ -41,7 +41,7 @@ export function RecentSessions({ sessions, target }: { sessions: SessionRecord[]
                 <td className="py-1.5">{formatShortDate(s.date)}</td>
                 <td className="py-1.5 text-right">{s.answered}</td>
                 <td className="py-1.5 text-right">{formatPercent(s.accuracy)}</td>
-                <td className="py-1.5 text-right">{s.minutes}</td>
+                <td className="py-1.5 text-right">{formatMinutes(s.minutes)}</td>
               </tr>
             ))}
           </tbody>
@@ -86,7 +86,7 @@ function Tip({ s }: { s: SessionRecord }) {
     <span className="grid gap-0.5">
       <span className="font-medium">{formatShortDate(s.date)}</span>
       <span className="text-ink-muted tabular">
-        {formatPercent(s.accuracy)} of {s.answered} questions, {s.minutes} min
+        {formatPercent(s.accuracy)} of {s.answered} questions, {formatMinutes(s.minutes)}
       </span>
     </span>
   )

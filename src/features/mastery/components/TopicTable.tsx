@@ -37,7 +37,7 @@ export function TopicTable({ snapshot, onPick }: { snapshot: MasterySnapshot; on
                     <TopicEmblem topic={topic} size={32} />
                     <span className="min-w-0">
                       <span className="block font-medium text-ink">{topic.name}</span>
-                      <span className="block text-xs text-ink-muted">{topic.discipline}</span>
+                      {topic.discipline ? <span className="block text-xs text-ink-muted">{topic.discipline}</span> : null}
                     </span>
                   </button>
                 </th>

@@ -1,9 +1,8 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
-import { useStudy } from '@/app/providers/StudyProvider'
-import { useTheme } from '@/app/providers/ThemeProvider'
 import { useToast } from '@/components/ui/Toast'
 import { BackupDialog } from './BackupDialog'
-import { buildSnapshot, downloadJson, encodeBackupCode } from './snapshot'
+import { downloadJson, encodeBackupCode } from './snapshot'
+import { useCurrentSnapshot } from './useBackupData'
 
 export type BackupTab = 'export' | 'import' | 'code'
 
@@ -17,24 +16,23 @@ const BackupContext = createContext<BackupContextValue | null>(null)
 
 export function BackupProvider({ children }: { children: ReactNode }) {
   const [tab, setTab] = useState<BackupTab | null>(null)
-  const { state } = useStudy()
-  const { preference } = useTheme()
+  const snapshot = useCurrentSnapshot()
   const notify = useToast()
 
   const exportJson = useCallback(() => {
-    downloadJson(buildSnapshot(state, preference))
+    downloadJson(snapshot())
     notify('Backup file exported')
-  }, [state, preference, notify])
+  }, [snapshot, notify])
 
   const copyCode = useCallback(async () => {
     try {
-      await navigator.clipboard.writeText(encodeBackupCode(buildSnapshot(state, preference)))
+      await navigator.clipboard.writeText(await encodeBackupCode(snapshot()))
       notify('Backup code copied')
     } catch {
       setTab('code')
       notify('Clipboard unavailable. Copy the code manually.', 'info')
     }
-  }, [state, preference, notify])
+  }, [snapshot, notify])
 
   const value = useMemo(() => ({ open: (t: BackupTab = 'export') => setTab(t), exportJson, copyCode }), [exportJson, copyCode])
 

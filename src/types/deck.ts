@@ -1,22 +1,25 @@
 /**
- * Domain types shared by every feature.
- * The demo deck and the future production deck pipeline both produce `Deck`,
- * so views never depend on where content came from.
+ * Domain types shared by every feature. Decks are created in the app or
+ * imported from JSON/Markdown; both paths normalise into `Deck`.
  */
 
 export type TopicAccent = 'ochre' | 'lapis' | 'moss' | 'rosewood' | 'teal'
-export type EmblemKind = 'tangent' | 'graph' | 'cell' | 'market' | 'distribution'
+export type EmblemKind = 'monogram' | 'tangent' | 'graph' | 'cell' | 'market' | 'distribution'
 export type Difficulty = 'foundational' | 'intermediate' | 'advanced'
-export type OptionIndex = 0 | 1 | 2 | 3
+/** Zero-based option position. Questions have 2–6 options. */
+export type OptionIndex = number
+export const MIN_OPTIONS = 2
+export const MAX_OPTIONS = 6
 
 export interface Topic {
   id: string
   name: string
   shortName: string
-  discipline: string
+  /** Optional subject label shown above questions, e.g. "Mathematics". */
+  discipline?: string
   accent: TopicAccent
   emblem: EmblemKind
-  summary: string
+  summary?: string
 }
 
 export type ContextBlock =
@@ -34,7 +37,7 @@ export interface Question {
   difficulty: Difficulty
   prompt: string
   context?: ContextBlock
-  options: readonly [string, string, string, string]
+  options: string[]
   answerIndex: OptionIndex
   explanation: string
   trap?: TrapNote
@@ -78,7 +81,13 @@ export interface Deck {
   description: string
   /** ISO date of the exam this deck prepares for, if any. */
   examDate?: string
-  source: 'demo' | 'imported'
+  source: 'created' | 'imported'
+  /** Accuracy goal shown on Mastery Radar (0–1). Defaults to 0.8. */
+  targetAccuracy?: number
+  /** Seconds-per-question goal. Defaults to 75. */
+  targetPaceSec?: number
+  createdAt: string
+  updatedAt: string
   topics: Topic[]
   questions: Question[]
   challenges: Challenge[]

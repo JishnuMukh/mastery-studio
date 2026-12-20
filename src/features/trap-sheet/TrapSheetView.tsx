@@ -1,7 +1,8 @@
-import { ListFilter, ShieldCheck } from 'lucide-react'
+import { ListFilter, ShieldCheck, ShieldAlert } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { useLocation, useSearchParams } from 'react-router'
 import { useStudy } from '@/app/providers/StudyProvider'
+import { useDeckEditor } from '@/features/decks/DeckEditorProvider'
 import { EmptyState } from '@/components/shared/EmptyState'
 import { severityRank } from '@/components/shared/SeverityMark'
 import { TopicEmblem } from '@/components/shared/TopicEmblem'
@@ -16,6 +17,7 @@ type SeverityFilter = 'all' | TrapSeverity
 
 export function TrapSheetView() {
   const { deck, state } = useStudy()
+  const { openDeckEditor } = useDeckEditor()
   const { hash } = useLocation()
   const [params, setParams] = useSearchParams()
   const [quick, setQuick] = useState(false)
@@ -47,6 +49,28 @@ export function TrapSheetView() {
 
   const reviewed = deck.traps.filter((t) => state.reviewedTraps.includes(t.id)).length
   const total = deck.traps.length
+
+  if (total === 0) {
+    return (
+      <div className="flex flex-1 flex-col">
+        <h1 className="sr-only">Trap Sheet</h1>
+        <EmptyState
+          className="py-24"
+          icon={<ShieldAlert />}
+          title={`${deck.shortTitle} has no traps yet`}
+          body="A trap is a mistake that costs marks: what people wrongly believe, and what is actually true. Collect the ones you fall for here and review them before the exam."
+          action={
+            <>
+              <Button variant="primary" onClick={() => openDeckEditor('traps')}>
+                Add a trap
+              </Button>
+              <Button onClick={() => openDeckEditor('import')}>Paste from text</Button>
+            </>
+          }
+        />
+      </div>
+    )
+  }
 
   return (
     <div className="mx-auto w-full max-w-[58rem] px-4 pt-7 pb-16 lg:px-10">

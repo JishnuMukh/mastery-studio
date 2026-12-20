@@ -48,7 +48,7 @@ export function BackupMenu({ showLabel }: { showLabel?: boolean }) {
           <FileJson aria-hidden /> Export JSON
         </MenuItem>
         <MenuItem onSelect={() => backup.open('import')}>
-          <Upload aria-hidden /> Import JSON…
+          <Upload aria-hidden /> Restore from file…
         </MenuItem>
         <MenuSeparator />
         <MenuItem onSelect={() => backup.open('code')}>

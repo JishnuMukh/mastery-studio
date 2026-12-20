@@ -1,6 +1,10 @@
 import { Command } from 'cmdk'
 import {
   ArchiveRestore,
+  FilePlus2,
+  FileUp,
+  ListPlus,
+  Settings2,
   BookOpen,
   Check,
   ClipboardCopy,
@@ -20,6 +24,7 @@ import {
 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useNavigate } from 'react-router'
+import { useDeckEditor } from '@/features/decks/DeckEditorProvider'
 import { useStudy } from '@/app/providers/StudyProvider'
 import { useTheme, type ThemePreference } from '@/app/providers/ThemeProvider'
 import { TopicEmblem } from '@/components/shared/TopicEmblem'
@@ -51,6 +56,7 @@ export function CommandPalette() {
 function PaletteBody({ close }: { close: () => void }) {
   const navigate = useNavigate()
   const { deck, decks, state, setDeck, setTopic, setMode } = useStudy()
+  const editor = useDeckEditor()
   const { preference, setPreference } = useTheme()
   const arena = useArena()
   const backup = useBackup()
@@ -124,19 +130,31 @@ function PaletteBody({ close }: { close: () => void }) {
               icon={<TopicEmblem topic={t} size={18} plate={false} />}
               onSelect={toArena(() => setTopic(t.id))}
               active={state.topicId === t.id}
-              keywords={['topic', t.discipline]}
+              keywords={['topic', t.discipline ?? '']}
             >
               {t.name}
             </Item>
           ))}
         </Command.Group>
 
-        <Command.Group heading="Switch deck">
+        <Command.Group heading="Decks">
           {decks.map((d) => (
-            <Item key={d.id} icon={<BookOpen />} onSelect={run(() => setDeck(d.id))} active={d.id === deck.id} keywords={['deck', ...d.topics.map((t) => t.name)]}>
+            <Item key={d.id} icon={<BookOpen />} onSelect={run(() => setDeck(d.id))} active={d.id === deck.id} keywords={['deck', 'switch', ...d.topics.map((t) => t.name)]}>
               {d.title}
             </Item>
           ))}
+          <Item icon={<ListPlus />} onSelect={run(() => editor.openDeckEditor('questions'))} keywords={['add', 'question', 'edit', 'deck']}>
+            {`Add questions to ${deck.shortTitle}`}
+          </Item>
+          <Item icon={<Settings2 />} onSelect={run(() => editor.openDeckEditor('details'))} keywords={['edit', 'deck', 'rename', 'delete', 'exam date']}>
+            Edit deck details
+          </Item>
+          <Item icon={<FilePlus2 />} onSelect={run(() => editor.openNewDeck('create'))} keywords={['new', 'create', 'deck']}>
+            New deck
+          </Item>
+          <Item icon={<FileUp />} onSelect={run(() => editor.openNewDeck('import'))} keywords={['import', 'paste', 'markdown', 'json', 'deck']}>
+            Import deck from Markdown or JSON
+          </Item>
         </Command.Group>
 
         <Command.Group heading="Theme">
@@ -161,7 +179,7 @@ function PaletteBody({ close }: { close: () => void }) {
             Export JSON backup
           </Item>
           <Item icon={<Upload />} onSelect={run(() => backup.open('import'))} keywords={['backup', 'upload']}>
-            Import JSON backup
+            Restore from backup file
           </Item>
           <Item icon={<ClipboardCopy />} onSelect={run(() => void backup.copyCode())} keywords={['backup', 'clipboard']}>
             Copy backup code

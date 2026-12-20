@@ -2,6 +2,7 @@ import { FlaskConical, ListFilter } from 'lucide-react'
 import { useMemo } from 'react'
 import { useSearchParams } from 'react-router'
 import { useStudy } from '@/app/providers/StudyProvider'
+import { useDeckEditor } from '@/features/decks/DeckEditorProvider'
 import { EmptyState } from '@/components/shared/EmptyState'
 import { TopicEmblem } from '@/components/shared/TopicEmblem'
 import { Button } from '@/components/ui/Button'
@@ -13,7 +14,8 @@ import { ChallengeWorkspace } from './components/ChallengeWorkspace'
 type StatusFilter = 'all' | 'open' | 'done'
 
 export function ChallengeLabView() {
-  const { deck, decks, setDeck, challengeProgress } = useStudy()
+  const { deck, challengeProgress } = useStudy()
+  const { openDeckEditor } = useDeckEditor()
   const [params, setParams] = useSearchParams()
   const topicFilter = params.get('topic') ?? 'all'
   const statusFilter = (params.get('status') as StatusFilter | null) ?? 'all'
@@ -43,7 +45,6 @@ export function ChallengeLabView() {
   const topicsWithChallenges = deck.topics.filter((t) => deck.challenges.some((c) => c.topicId === t.id))
 
   if (deck.challenges.length === 0) {
-    const other = decks.find((d) => d.challenges.length > 0)
     return (
       <div className="flex flex-1 flex-col">
         <h1 className="sr-only">Challenge Lab</h1>
@@ -51,8 +52,15 @@ export function ChallengeLabView() {
           className="py-24"
           icon={<FlaskConical />}
           title={`${deck.shortTitle} has no challenges yet`}
-          body="Challenges are open-ended problems with hints and a reference solution. They arrive with deck imports in a later phase."
-          action={other ? <Button onClick={() => setDeck(other.id)}>Open {other.title}</Button> : null}
+          body="Challenges are longer tasks with hints and a model answer: proofs, essays, calculations or code. Add them by hand or paste them with “### Challenge:” headings."
+          action={
+            <>
+              <Button variant="primary" onClick={() => openDeckEditor('challenges')}>
+                Add a challenge
+              </Button>
+              <Button onClick={() => openDeckEditor('import')}>Paste from text</Button>
+            </>
+          }
         />
       </div>
     )

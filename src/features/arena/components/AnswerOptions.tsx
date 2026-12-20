@@ -40,7 +40,7 @@ interface AnswerOptionsProps {
   labelledBy: string
 }
 
-/** Four answer rows with radio semantics; Up/Down move focus, 1–4 choose globally. */
+/** Answer rows (2–6) with radio semantics; Up/Down move focus, number keys choose globally. */
 export function AnswerOptions({ question, response, onSelect, labelledBy }: AnswerOptionsProps) {
   const refs = useRef<(HTMLButtonElement | null)[]>([])
   const locked = response.checked
@@ -50,7 +50,8 @@ export function AnswerOptions({ question, response, onSelect, labelledBy }: Answ
     if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return
     e.preventDefault()
     const current = refs.current.findIndex((el) => el === document.activeElement)
-    const next = (Math.max(current, 0) + (e.key === 'ArrowDown' ? 1 : 3)) % 4
+    const n = question.options.length
+    const next = (Math.max(current, 0) + (e.key === 'ArrowDown' ? 1 : n - 1)) % n
     refs.current[next]?.focus()
   }
 

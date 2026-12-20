@@ -21,11 +21,14 @@ export function ChallengeWorkspace({ challenge, onBack }: { challenge: Challenge
   const [tab, setTab] = useState<PanelTab>('scratch')
   const draft = progress.draft ?? challenge.starter
 
-  const tabs: { id: PanelTab; label: string }[] = [
-    { id: 'scratch', label: challenge.kind === 'code' ? 'Scratchpad' : 'Working' },
-    { id: 'expected', label: challenge.kind === 'code' ? 'Expected output' : 'What a good answer shows' },
-    { id: 'solution', label: 'Reference solution' },
-  ]
+  // Tabs for content the challenge doesn't have are left out.
+  const tabs = (
+    [
+      { id: 'scratch', label: challenge.kind === 'code' ? 'Scratchpad' : 'Working' },
+      challenge.expected.trim() ? { id: 'expected', label: challenge.kind === 'code' ? 'Expected output' : 'What a good answer shows' } : null,
+      challenge.solution.trim() ? { id: 'solution', label: challenge.kind === 'code' ? 'Reference solution' : 'Model answer' } : null,
+    ] as ({ id: PanelTab; label: string } | null)[]
+  ).filter((t): t is { id: PanelTab; label: string } => t !== null)
 
   function grade(g: SelfGrade) {
     updateChallenge(challenge.id, { status: g })
@@ -52,19 +55,23 @@ export function ChallengeWorkspace({ challenge, onBack }: { challenge: Challenge
         <h1 id="challenge-title" className="mt-6 font-serif text-[1.85rem] leading-[1.2] tracking-[-0.01em]" style={{ fontVariationSettings: '"opsz" 48' }}>
           {challenge.title}
         </h1>
-        <p className="mt-4 max-w-[62ch] font-serif text-[1.08rem] leading-[1.65] text-ink">{challenge.prompt}</p>
+        <p className="mt-4 max-w-[62ch] font-serif text-[1.08rem] leading-[1.65] whitespace-pre-line text-ink">{challenge.prompt}</p>
 
-        <h2 className="mt-7 text-[13px] font-semibold">Requirements</h2>
-        <ul className="mt-2.5 space-y-2">
-          {challenge.requirements.map((r) => (
-            <li key={r} className="flex gap-2.5 text-sm text-ink">
-              <span className="mt-[7px] size-1.5 shrink-0 rotate-45 bg-accent" aria-hidden />
-              {r}
-            </li>
-          ))}
-        </ul>
+        {challenge.requirements.length ? (
+          <>
+            <h2 className="mt-7 text-[13px] font-semibold">Requirements</h2>
+            <ul className="mt-2.5 space-y-2">
+              {challenge.requirements.map((r) => (
+                <li key={r} className="flex gap-2.5 text-sm text-ink">
+                  <span className="mt-[7px] size-1.5 shrink-0 rotate-45 bg-accent" aria-hidden />
+                  {r}
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : null}
 
-        <HintStack challenge={challenge} shown={progress.hintsShown} onReveal={() => updateChallenge(challenge.id, { hintsShown: progress.hintsShown + 1, status: progress.status === 'not-started' ? 'in-progress' : progress.status })} />
+        {challenge.hints.length ? <HintStack challenge={challenge} shown={progress.hintsShown} onReveal={() => updateChallenge(challenge.id, { hintsShown: progress.hintsShown + 1, status: progress.status === 'not-started' ? 'in-progress' : progress.status })} /> : null}
 
         <section aria-labelledby="grade-heading" className="mt-8 border-t border-line pt-6">
           <div className="flex items-center justify-between gap-3">

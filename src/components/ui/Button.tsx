@@ -1,7 +1,7 @@
 import type { ComponentProps } from 'react'
 import { cn } from '@/lib/cn'
 
-type Variant = 'primary' | 'secondary' | 'ghost' | 'accent'
+type Variant = 'primary' | 'secondary' | 'ghost' | 'accent' | 'danger'
 type Size = 'sm' | 'md' | 'lg' | 'icon' | 'icon-sm'
 
 const variants: Record<Variant, string> = {
@@ -10,6 +10,7 @@ const variants: Record<Variant, string> = {
     'border border-line bg-surface text-ink shadow-[0_1px_0_var(--line)] hover:border-line-strong hover:bg-surface-raised',
   ghost: 'text-ink-muted hover:bg-recessed hover:text-ink',
   accent: 'bg-accent text-white hover:brightness-110 dark:text-[oklch(0.18_0.01_266)]',
+  danger: 'border border-danger-line bg-danger-soft text-danger hover:border-danger',
 }
 
 const sizes: Record<Size, string> = {

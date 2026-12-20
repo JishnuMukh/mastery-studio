@@ -1,8 +1,9 @@
-import { ChevronsUpDown } from 'lucide-react'
+import { ChevronsUpDown, FilePlus2, FileUp, ListPlus, Settings2 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useStudy } from '@/app/providers/StudyProvider'
 import { TopicEmblem } from '@/components/shared/TopicEmblem'
-import { Menu, MenuContent, MenuLabel, MenuRadioGroup, MenuRadioItem, MenuTrigger } from '@/components/ui/DropdownMenu'
+import { Menu, MenuContent, MenuItem, MenuLabel, MenuRadioGroup, MenuRadioItem, MenuSeparator, MenuTrigger } from '@/components/ui/DropdownMenu'
+import { useDeckEditor } from '@/features/decks/DeckEditorProvider'
 import { cn } from '@/lib/cn'
 import { daysUntil } from '@/lib/format'
 
@@ -24,6 +25,7 @@ interface DeckSwitcherProps {
 
 export function DeckSwitcher({ variant = 'block', align = 'start', fullTitle = false }: DeckSwitcherProps) {
   const { deck, decks, setDeck } = useStudy()
+  const { openNewDeck, openDeckEditor } = useDeckEditor()
 
   let trigger: ReactNode
   if (variant === 'block') {
@@ -79,12 +81,30 @@ export function DeckSwitcher({ variant = 'block', align = 'start', fullTitle = f
               <span className="min-w-0">
                 <span className="block truncate font-medium">{d.title}</span>
                 <span className="block text-xs text-ink-muted">
-                  {d.topics.length} topics, {d.questions.length} questions{d.source === 'demo' ? ', sample deck' : ''}
+                  {d.topics.length} {d.topics.length === 1 ? 'topic' : 'topics'}, {d.questions.length} {d.questions.length === 1 ? 'question' : 'questions'}
                 </span>
               </span>
             </MenuRadioItem>
           ))}
         </MenuRadioGroup>
+        <MenuSeparator />
+        <MenuItem onSelect={() => openDeckEditor('questions')}>
+          <ListPlus aria-hidden />
+          Add questions…
+        </MenuItem>
+        <MenuItem onSelect={() => openDeckEditor('details')}>
+          <Settings2 aria-hidden />
+          Edit deck…
+        </MenuItem>
+        <MenuSeparator />
+        <MenuItem onSelect={() => openNewDeck('create')}>
+          <FilePlus2 aria-hidden />
+          New deck…
+        </MenuItem>
+        <MenuItem onSelect={() => openNewDeck('import')}>
+          <FileUp aria-hidden />
+          Import deck (Markdown or JSON)…
+        </MenuItem>
       </MenuContent>
     </Menu>
   )

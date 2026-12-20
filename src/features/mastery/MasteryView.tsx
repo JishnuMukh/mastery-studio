@@ -1,11 +1,11 @@
 import { Radar } from 'lucide-react'
+import { Button } from '@/components/ui/Button'
 import type { ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import { useStudy } from '@/app/providers/StudyProvider'
 import { EmptyState } from '@/components/shared/EmptyState'
-import { SampleNote } from '@/components/shared/SampleNote'
 import { TopicEmblem } from '@/components/shared/TopicEmblem'
-import { demoMastery } from '@/data/demo'
+import { useMastery } from './model/useMastery'
 import { cn } from '@/lib/cn'
 import { formatMinutes, formatPercent } from '@/lib/format'
 import type { MasterySnapshot, TopicMastery } from '@/types/progress'
@@ -28,9 +28,9 @@ function Panel({ title, description, children, className }: { title: string; des
 }
 
 export function MasteryView() {
-  const { deck, setTopic, setMode } = useStudy()
+  const { deck, setTopic, setMode, topicById } = useStudy()
   const navigate = useNavigate()
-  const snapshot: MasterySnapshot | undefined = demoMastery[deck.id]
+  const snapshot = useMastery()
 
   const practise = (topicId: string) => {
     setTopic(topicId)
@@ -42,7 +42,23 @@ export function MasteryView() {
     return (
       <div className="flex flex-1 flex-col">
         <h1 className="sr-only">Mastery Radar</h1>
-        <EmptyState className="py-24" icon={<Radar />} title="No mastery data yet" body="Answer a few questions in the Practice Arena and your accuracy and pace will appear here." />
+        <EmptyState
+          className="py-24"
+          icon={<Radar />}
+          title={`No answers in ${deck.shortTitle} yet`}
+          body={
+            deck.questions.length
+              ? 'Answer a few questions in the Practice Arena. Your accuracy, pace and weakest topics are worked out from the answers saved in this browser.'
+              : 'This deck has no questions yet. Add some from the deck menu, then practise them to see your mastery here.'
+          }
+          action={
+            deck.questions.length ? (
+              <Button variant="primary" onClick={() => navigate('/arena')}>
+                Start practising
+              </Button>
+            ) : null
+          }
+        />
       </div>
     )
   }
@@ -61,7 +77,9 @@ export function MasteryView() {
           <h1 className="text-[1.4rem] font-semibold tracking-[-0.02em]">Mastery Radar</h1>
           <p className="mt-0.5 text-sm text-ink-muted">{deck.title}</p>
         </div>
-        <SampleNote>Live tracking starts once progress is saved on this device.</SampleNote>
+        <p className="text-xs text-ink-muted">
+          From {snapshot.answered} {snapshot.answered === 1 ? 'answer' : 'answers'} saved in this browser
+        </p>
       </header>
 
       <section aria-label="Overall mastery" className="grid gap-8 rounded-xl border border-line bg-surface p-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] md:p-8">
@@ -72,7 +90,7 @@ export function MasteryView() {
             <span className="text-[0.5em] text-ink-faint">%</span>
           </p>
           <p className="mt-3 max-w-[34ch] text-sm text-ink-muted">
-            Across {answered} answers in {snapshot.topics.length} topics. Your target for this exam is {formatPercent(snapshot.targetAccuracy)}.
+            Across {answered} {answered === 1 ? 'answer' : 'answers'} in {snapshot.topics.length} of {deck.topics.length} {deck.topics.length === 1 ? 'topic' : 'topics'}. Your target is {formatPercent(snapshot.targetAccuracy)}.
           </p>
           <div className="relative mt-5 h-2 max-w-sm rounded-full bg-recessed-strong" aria-hidden>
             <div className="h-full rounded-full bg-ink" style={{ width: `${snapshot.overall * 100}%` }} />
@@ -81,8 +99,12 @@ export function MasteryView() {
           <dl className="mt-auto grid grid-cols-3 gap-4 pt-8">
             {[
               ['Average pace', `${pace} s`, `target ${snapshot.targetPaceSec} s`],
-              ['Study time', formatMinutes(minutes), `${snapshot.recent.length} sessions`],
-              ['Streak', `${snapshot.streakDays} ${snapshot.streakDays === 1 ? 'day' : 'days'}`, 'keep it going'],
+              ['Study time', formatMinutes(minutes), `${snapshot.recent.length} study ${snapshot.recent.length === 1 ? 'day' : 'days'}`],
+              [
+                'Streak',
+                `${snapshot.streakDays} ${snapshot.streakDays === 1 ? 'day' : 'days'}`,
+                snapshot.studiedToday ? 'studied today' : snapshot.streakDays ? 'study today to extend it' : 'answer a question to start',
+              ],
             ].map(([k, v, sub]) => (
               <div key={k}>
                 <dt className="text-xs text-ink-muted">{k}</dt>
@@ -109,6 +131,25 @@ export function MasteryView() {
           <p className="text-xs text-ink-muted">Select a topic to practise it</p>
         </div>
         <TopicTable snapshot={snapshot} onPick={practise} />
+        {snapshot.untouchedTopicIds.length ? (
+          <div className="flex flex-wrap items-center gap-2 pt-1 text-xs text-ink-muted">
+            <span>Not practised yet:</span>
+            {snapshot.untouchedTopicIds.map((id) => {
+              const topic = topicById(id)
+              return topic ? (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => practise(id)}
+                  className={`accent-${topic.accent} inline-flex items-center gap-1.5 rounded-md border border-line px-2 py-1 font-medium text-ink transition-colors hover:border-line-strong`}
+                >
+                  <TopicEmblem topic={topic} size={14} plate={false} />
+                  {topic.name}
+                </button>
+              ) : null
+            })}
+          </div>
+        ) : null}
       </section>
 
       <div className="grid gap-6 md:grid-cols-2">
@@ -116,12 +157,16 @@ export function MasteryView() {
           <RankList topics={weakest} snapshot={snapshot} onPick={practise} tone="weak" />
         </Panel>
         <Panel title="Strongest" description="Keep these warm with occasional review">
-          <RankList topics={strongest} snapshot={snapshot} onPick={practise} tone="strong" />
+          {strongest.length ? (
+            <RankList topics={strongest} snapshot={snapshot} onPick={practise} tone="strong" />
+          ) : (
+            <p className="text-sm text-ink-muted">Practise a second topic to compare your strongest and weakest areas.</p>
+          )}
         </Panel>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
-        <Panel title="Recent performance" description="Accuracy per study session">
+        <Panel title="Recent performance" description="Accuracy per study day">
           <RecentSessions sessions={snapshot.recent} target={snapshot.targetAccuracy} />
         </Panel>
         <Panel title="Time spent per topic" description="Where your study minutes went">
@@ -146,7 +191,9 @@ function RankList({ topics, snapshot, onPick, tone }: { topics: TopicMastery[]; 
             ? gap > 0
               ? `${gap} points below target${t.avgPaceSec > snapshot.targetPaceSec ? `, and slow at ${t.avgPaceSec} s per question` : ''}`
               : 'At target, but lowest in this deck'
-            : `${trendDelta >= 0 ? 'Up' : 'Down'} ${Math.abs(trendDelta)} points over recent sessions`
+            : t.trend.length < 2
+              ? `${t.answered} ${t.answered === 1 ? 'answer' : 'answers'} so far`
+              : `${trendDelta >= 0 ? 'Up' : 'Down'} ${Math.abs(trendDelta)} points over recent study days`
         return (
           <li key={t.topicId} className={`accent-${topic.accent}`}>
             <button type="button" onClick={() => onPick(t.topicId)} className="group flex w-full items-center gap-3 py-3 text-left first:pt-0">
@@ -188,7 +235,7 @@ function CompareBars({ topics, target, onPick }: { topics: TopicMastery[]; targe
           </button>
         )
       })}
-      <p className="text-xs text-ink-faint">The vertical rule marks your {formatPercent(target)} target. Radar view appears once a deck has three or more topics.</p>
+      <p className="text-xs text-ink-faint">The vertical rule marks your {formatPercent(target)} target. The radar appears once you've practised three or more topics.</p>
     </div>
   )
 }

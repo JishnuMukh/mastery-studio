@@ -82,7 +82,7 @@ export function TrapEntry({ trap, compact, highlighted }: { trap: Trap; compact:
 
         {compact ? null : (
           <>
-            <p className="mt-4 max-w-[68ch] font-serif text-[1.04rem] leading-[1.65] text-ink">{typeset(trap.explanation)}</p>
+            {trap.explanation ? <p className="mt-4 max-w-[68ch] font-serif text-[1.04rem] leading-[1.65] text-ink">{typeset(trap.explanation)}</p> : null}
             {related ? (
               <button
                 type="button"

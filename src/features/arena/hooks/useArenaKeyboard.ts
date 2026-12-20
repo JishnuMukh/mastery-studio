@@ -5,7 +5,8 @@ import { useArena } from '../model/ArenaSessionProvider'
 import { useStudy } from '@/app/providers/StudyProvider'
 
 /**
- * Arena shortcuts: 1–4 choose, Enter checks, 5 or → advances, ← goes back,
+ * Arena shortcuts: 1–n choose (n = option count, up to 6), Enter checks,
+ * → advances (also 5 when a question has fewer than five options), ← goes back,
  * B bookmarks, E toggles the explanation.
  */
 export function useArenaKeyboard(enabled: boolean) {
@@ -39,7 +40,8 @@ export function useArenaKeyboard(enabled: boolean) {
       const done = session.completedAt !== null
       const key = event.key
 
-      if (key >= '1' && key <= '4' && !done && current) {
+      const optionCount = current?.options.length ?? 0
+      if (/^[1-6]$/.test(key) && Number(key) <= optionCount && !done && current) {
         event.preventDefault()
         arena.select((Number(key) - 1) as OptionIndex)
         return
@@ -53,7 +55,7 @@ export function useArenaKeyboard(enabled: boolean) {
         else if (response.checked || state.mode === 'exam') arena.next()
         return
       }
-      if (key === '5' || key === 'ArrowRight') {
+      if ((key === '5' && optionCount < 5) || key === 'ArrowRight') {
         event.preventDefault()
         arena.next()
         return

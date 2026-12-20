@@ -15,7 +15,8 @@ const cellTone: Record<QuestionMark, string> = {
 /** Margin rail on wide screens: question map, live score and key legend. */
 export function QuestionMap() {
   const { state } = useStudy()
-  const { session, questionMap, goTo } = useArena()
+  const { session, questionMap, goTo, current } = useArena()
+  const optionCount = current?.options.length ?? 4
   const summary = summarize(session, questionMap, Date.now())
   const done = session.completedAt !== null
 
@@ -71,9 +72,9 @@ export function QuestionMap() {
         <dl className="mt-2.5 space-y-2 text-[13px] text-ink-muted">
           {(
             [
-              [['1', '4'], 'Choose answer'],
+              [['1', String(optionCount)], 'Choose answer'],
               [['↵'], 'Check answer'],
-              [['5', '→'], 'Next question'],
+              [optionCount < 5 ? ['5', '→'] : ['→'], 'Next question'],
               [['←'], 'Previous'],
               [['B'], 'Bookmark'],
               [['E'], 'Explanation'],

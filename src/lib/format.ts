@@ -21,9 +21,11 @@ export function formatClock(ms: number) {
 }
 
 export function formatMinutes(minutes: number) {
-  if (minutes < 60) return `${Math.round(minutes)} min`
-  const h = Math.floor(minutes / 60)
-  const m = Math.round(minutes % 60)
+  if (minutes > 0 && minutes < 1) return '<1 min'
+  const total = Math.round(minutes)
+  if (total < 60) return `${total} min`
+  const h = Math.floor(total / 60)
+  const m = total % 60
   return m ? `${h} h ${m} min` : `${h} h`
 }
 

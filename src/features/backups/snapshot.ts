@@ -1,60 +1,101 @@
-import type { StudyState } from '@/app/providers/studyState'
+import type { RestoreData } from '@/app/providers/StudyProvider'
+import { readLibraryState, type DeckProgress, type LibraryState } from '@/app/providers/studyState'
 import type { ThemePreference } from '@/app/providers/ThemeProvider'
+import { normalizeDeck } from '@/features/decks/model/normalize'
+import type { Deck } from '@/types/deck'
+import type { Attempt } from '@/types/progress'
 
 /**
- * Backup format, version 1. Export and code generation are real; restoring a
- * snapshot into persistent storage is deferred to the persistence phase.
+ * Backup format, version 2: everything needed to rebuild this browser's data —
+ * decks, per-deck progress, answer history and preferences.
+ * Version 1 came from the preview build, which only had sample decks.
  */
 export const BACKUP_APP = 'mastery-studio'
-export const BACKUP_VERSION = 1
+export const BACKUP_VERSION = 2
 
 export interface BackupSnapshot {
   app: typeof BACKUP_APP
   version: typeof BACKUP_VERSION
   exportedAt: string
-  deckId: string
-  preferences: { theme: ThemePreference; mode: StudyState['mode']; topicId: string }
-  progress: {
-    bookmarkedQuestions: string[]
-    reviewedTraps: string[]
-    bookmarkedTraps: string[]
-    challenges: Record<string, { status: string; hintsShown: number; solutionShown: boolean }>
-  }
+  preferences: { theme: ThemePreference; deckId: string | null; topicId: string; mode: LibraryState['mode'] }
+  decks: Deck[]
+  progress: Record<string, DeckProgress>
+  attempts: Attempt[]
 }
 
-export function buildSnapshot(state: StudyState, theme: ThemePreference, now = new Date()): BackupSnapshot {
+export function buildSnapshot(input: { library: LibraryState; decks: Deck[]; attempts: Attempt[]; theme: ThemePreference }, now = new Date()): BackupSnapshot {
+  const { library, decks, attempts, theme } = input
+  const deckIds = new Set(decks.map((d) => d.id))
   return {
     app: BACKUP_APP,
     version: BACKUP_VERSION,
     exportedAt: now.toISOString(),
-    deckId: state.deckId,
-    preferences: { theme, mode: state.mode, topicId: state.topicId },
-    progress: {
-      bookmarkedQuestions: state.bookmarkedQuestions,
-      reviewedTraps: state.reviewedTraps,
-      bookmarkedTraps: state.bookmarkedTraps,
-      challenges: Object.fromEntries(
-        Object.entries(state.challenges).map(([id, c]) => [id, { status: c.status, hintsShown: c.hintsShown, solutionShown: c.solutionShown }]),
-      ),
-    },
+    preferences: { theme, deckId: library.deckId, topicId: library.topicId, mode: library.mode },
+    decks,
+    progress: Object.fromEntries(Object.entries(library.progress).filter(([id]) => deckIds.has(id))),
+    attempts: attempts.filter((a) => deckIds.has(a.deckId)).map(({ id: _id, ...a }) => a),
   }
 }
 
-export type ParseResult = { ok: true; snapshot: BackupSnapshot } | { ok: false; error: string }
+export interface ValidBackup {
+  snapshot: BackupSnapshot
+  restore: RestoreData
+  theme: ThemePreference
+}
+export type ParseResult = { ok: true; backup: ValidBackup } | { ok: false; error: string }
 
-const isStringArray = (v: unknown): v is string[] => Array.isArray(v) && v.every((x) => typeof x === 'string')
+const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
+
+function readAttempt(v: unknown, deckIds: Set<string>): Attempt | null {
+  if (!isObject(v)) return null
+  const { deckId, questionId, topicId, selected, correct, elapsedMs, at, sessionId, mode } = v
+  if (typeof deckId !== 'string' || !deckIds.has(deckId) || typeof questionId !== 'string' || typeof topicId !== 'string') return null
+  if (typeof selected !== 'number' || typeof correct !== 'boolean' || typeof elapsedMs !== 'number' || typeof at !== 'number') return null
+  return {
+    deckId,
+    questionId,
+    topicId,
+    selected,
+    correct,
+    elapsedMs: Math.max(0, elapsedMs),
+    at,
+    sessionId: typeof sessionId === 'string' ? sessionId : `${deckId}:${at}`,
+    mode: mode === 'exam' || mode === 'review' ? mode : 'practice',
+  }
+}
 
 export function validateSnapshot(value: unknown): ParseResult {
-  if (typeof value !== 'object' || value === null) return { ok: false, error: 'The file does not contain a backup object.' }
-  const v = value as Record<string, unknown>
-  if (v.app !== BACKUP_APP) return { ok: false, error: 'This file was not created by Mastery Studio.' }
-  if (v.version !== BACKUP_VERSION) return { ok: false, error: `Backup version ${String(v.version)} is not supported. Expected version ${BACKUP_VERSION}.` }
-  const progress = v.progress as Record<string, unknown> | undefined
-  if (typeof v.deckId !== 'string' || typeof v.exportedAt !== 'string' || !progress) return { ok: false, error: 'The backup is missing its deck or progress section.' }
-  if (!isStringArray(progress.bookmarkedQuestions) || !isStringArray(progress.reviewedTraps) || !isStringArray(progress.bookmarkedTraps)) {
-    return { ok: false, error: 'The progress section is malformed.' }
+  if (!isObject(value)) return { ok: false, error: 'The file does not contain a backup.' }
+  if (value.app !== BACKUP_APP) return { ok: false, error: 'This file was not created by Mastery Studio. To add questions, use Import deck instead.' }
+  if (value.version === 1) return { ok: false, error: 'This backup is from the preview version, which only had sample decks. There is nothing in it to restore.' }
+  if (value.version !== BACKUP_VERSION) return { ok: false, error: `Backup version ${String(value.version)} is not supported by this version of the app.` }
+  if (!Array.isArray(value.decks) || typeof value.exportedAt !== 'string') return { ok: false, error: 'The backup is missing its decks.' }
+
+  const decks: Deck[] = []
+  for (const [i, raw] of value.decks.entries()) {
+    const result = normalizeDeck(raw, { source: isObject(raw) && raw.source === 'created' ? 'created' : 'imported', keepIds: true, allowEmpty: true, now: isObject(raw) && typeof raw.updatedAt === 'string' ? raw.updatedAt : undefined })
+    if (!result.deck) {
+      const title = isObject(raw) && typeof raw.title === 'string' ? `“${raw.title}”` : `number ${i + 1}`
+      return { ok: false, error: `Deck ${title} in the backup is damaged: ${result.errors[0]?.message ?? 'unknown problem'}` }
+    }
+    decks.push(result.deck)
   }
-  return { ok: true, snapshot: value as BackupSnapshot }
+  const deckIds = new Set(decks.map((d) => d.id))
+  const attempts = (Array.isArray(value.attempts) ? value.attempts : []).map((a) => readAttempt(a, deckIds)).filter((a): a is Attempt => a !== null)
+  const prefs = isObject(value.preferences) ? value.preferences : {}
+  const library = readLibraryState({ ...prefs, progress: value.progress })
+  if (library.deckId && !deckIds.has(library.deckId)) library.deckId = decks[0]?.id ?? null
+  const theme: ThemePreference = prefs.theme === 'light' || prefs.theme === 'dark' ? prefs.theme : 'system'
+  const snapshot: BackupSnapshot = {
+    app: BACKUP_APP,
+    version: BACKUP_VERSION,
+    exportedAt: value.exportedAt,
+    preferences: { theme, deckId: library.deckId, topicId: library.topicId, mode: library.mode },
+    decks,
+    progress: library.progress,
+    attempts,
+  }
+  return { ok: true, backup: { snapshot, restore: { decks, attempts, library }, theme } }
 }
 
 export function parseBackupJson(text: string): ParseResult {
@@ -65,31 +106,45 @@ export function parseBackupJson(text: string): ParseResult {
   }
 }
 
-/* Backup codes: "MS1." + base64url(JSON), grouped for readability. */
-const CODE_PREFIX = 'MS1.'
+/* ---------- Backup codes ----------
+ * "MS2." + base64url(deflate-raw(JSON)). Browsers without CompressionStream
+ * get "MS2J." + base64url(JSON), which every version can read.
+ */
+const CODE_PREFIX = 'MS2.'
+const PLAIN_PREFIX = 'MS2J.'
 
-function toBase64Url(text: string) {
-  const bytes = new TextEncoder().encode(text)
+function toBase64Url(bytes: Uint8Array) {
   let binary = ''
-  bytes.forEach((b) => (binary += String.fromCharCode(b)))
+  for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000))
   return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
 }
 
 function fromBase64Url(code: string) {
   const b64 = code.replace(/-/g, '+').replace(/_/g, '/')
   const binary = atob(b64 + '==='.slice((b64.length + 3) % 4))
-  return new TextDecoder().decode(Uint8Array.from(binary, (c) => c.charCodeAt(0)))
+  return Uint8Array.from(binary, (c) => c.charCodeAt(0))
 }
 
-export function encodeBackupCode(snapshot: BackupSnapshot) {
-  return CODE_PREFIX + toBase64Url(JSON.stringify(snapshot))
+async function pipe(bytes: Uint8Array, stream: CompressionStream | DecompressionStream) {
+  const out = new Blob([bytes as BlobPart]).stream().pipeThrough(stream)
+  return new Uint8Array(await new Response(out).arrayBuffer())
 }
 
-export function decodeBackupCode(input: string): ParseResult {
+export async function encodeBackupCode(snapshot: BackupSnapshot) {
+  const bytes = new TextEncoder().encode(JSON.stringify(snapshot))
+  if (typeof CompressionStream === 'undefined') return PLAIN_PREFIX + toBase64Url(bytes)
+  return CODE_PREFIX + toBase64Url(await pipe(bytes, new CompressionStream('deflate-raw')))
+}
+
+export async function decodeBackupCode(input: string): Promise<ParseResult> {
   const code = input.replace(/\s+/g, '')
-  if (!code.startsWith(CODE_PREFIX)) return { ok: false, error: 'Backup codes start with “MS1.”. Check that the whole code was pasted.' }
+  if (code.startsWith('MS1.')) return { ok: false, error: 'This code is from the preview version, which only had sample decks. There is nothing in it to restore.' }
   try {
-    return validateSnapshot(JSON.parse(fromBase64Url(code.slice(CODE_PREFIX.length))))
+    if (code.startsWith(PLAIN_PREFIX)) return validateSnapshot(JSON.parse(new TextDecoder().decode(fromBase64Url(code.slice(PLAIN_PREFIX.length)))))
+    if (!code.startsWith(CODE_PREFIX)) return { ok: false, error: 'Backup codes start with “MS2.”. Check that the whole code was pasted.' }
+    if (typeof DecompressionStream === 'undefined') return { ok: false, error: 'This browser cannot read compressed backup codes. Use a backup file instead.' }
+    const bytes = await pipe(fromBase64Url(code.slice(CODE_PREFIX.length)), new DecompressionStream('deflate-raw'))
+    return validateSnapshot(JSON.parse(new TextDecoder().decode(bytes)))
   } catch {
     return { ok: false, error: 'The code is incomplete or damaged. Copy it again from the original device.' }
   }

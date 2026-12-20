@@ -1,9 +1,10 @@
-import { BookmarkPlus, SearchX } from 'lucide-react'
+import { BookmarkPlus, ListPlus, SearchX } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { useSearchParams } from 'react-router'
 import { useStudy } from '@/app/providers/StudyProvider'
 import { EmptyState } from '@/components/shared/EmptyState'
 import { Button } from '@/components/ui/Button'
+import { useDeckEditor } from '@/features/decks/DeckEditorProvider'
 import { ArenaActions } from './components/ArenaActions'
 import { ArenaToolbar } from './components/ArenaToolbar'
 import { QuestionMap } from './components/QuestionMap'
@@ -36,7 +37,8 @@ function useTopicParam() {
 }
 
 export function ArenaView() {
-  const { state, setMode, setTopic } = useStudy()
+  const { deck, state, setMode, setTopic } = useStudy()
+  const { openDeckEditor } = useDeckEditor()
   const { session } = useArena()
   useTopicParam()
   useArenaKeyboard(true)
@@ -49,7 +51,22 @@ export function ArenaView() {
       <ArenaToolbar />
       {empty ? (
         <div className="border-t border-line">
-          {state.mode === 'review' ? (
+          {deck.questions.length === 0 ? (
+            <EmptyState
+              className="py-20"
+              icon={<ListPlus />}
+              title={`${deck.shortTitle} has no questions yet`}
+              body="Write questions here, or paste a batch in Markdown or JSON. Any subject works; questions can have 2 to 6 options."
+              action={
+                <>
+                  <Button variant="primary" onClick={() => openDeckEditor('questions')}>
+                    Add a question
+                  </Button>
+                  <Button onClick={() => openDeckEditor('import')}>Paste from text</Button>
+                </>
+              }
+            />
+          ) : state.mode === 'review' ? (
             <EmptyState
               className="py-20"
               icon={<BookmarkPlus />}
