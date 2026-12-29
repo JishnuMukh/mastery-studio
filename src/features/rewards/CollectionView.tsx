@@ -4,7 +4,7 @@ import { Dialog, DialogContent } from '@/components/ui/Dialog'
 import { daysBetween, shiftDay } from '@/lib/day'
 import { cn } from '@/lib/cn'
 import { formatLongDate } from '@/lib/format'
-import { BlankSeal, Seal } from './components/Seal'
+import { Seal } from './components/Seal'
 import { reasonText, SealPress } from './components/SealPress'
 import { INK_COLORS, levelFor, rankFor } from './model/ink'
 import { RARE_WITHIN, RARITY_ODDS, rarityLabel, sealById, SEALS, type EarnedSeal, type Rarity } from './model/seals'
@@ -61,8 +61,8 @@ export function CollectionView() {
                         </button>
                       ) : (
                         <>
-                          <BlankSeal size={96} className="mx-auto" />
-                          <span className="mt-2 block text-[13px] text-ink-muted">Not found yet</span>
+                          <Seal design={d} ghost size={96} className="mx-auto" />
+                          <span className="sr-only">Not earned yet</span>
                         </>
                       )}
                     </li>

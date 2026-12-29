@@ -1,4 +1,4 @@
-import { createBrowserRouter, Navigate } from 'react-router'
+import { createBrowserRouter, redirect } from 'react-router'
 import { AppShell } from '@/components/layout/AppShell'
 import { NotFound } from './routes/NotFound'
 import { RouteError } from './routes/RouteError'
@@ -10,7 +10,8 @@ export const router = createBrowserRouter([
     errorElement: <RouteError />,
     hydrateFallbackElement: null,
     children: [
-      { index: true, element: <Navigate to="/today" replace /> },
+      // Redirecting before anything renders avoids animating out of an empty page.
+      { index: true, loader: () => redirect('/today') },
       { path: 'today', lazy: async () => ({ Component: (await import('@/features/today/TodayView')).TodayView }) },
       { path: 'collection', lazy: async () => ({ Component: (await import('@/features/rewards/CollectionView')).CollectionView }) },
       { path: 'arena', lazy: async () => ({ Component: (await import('@/features/arena/ArenaView')).ArenaView }) },

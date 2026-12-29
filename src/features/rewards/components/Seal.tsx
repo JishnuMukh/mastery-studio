@@ -37,24 +37,26 @@ interface SealProps {
   accent?: TopicAccent
   size?: number
   className?: string
+  /** Not earned yet: the engraving shows as a blind stamp, with no ink. */
+  ghost?: boolean
   /** Adds an accessible name; leave out when the name is printed beside it. */
   label?: string
 }
 
 /** One engraved seal. Common seals use one ink, fine two, rare gold, gilt gold on a dark plate. */
-export function Seal({ design, accent = 'ochre', size = 120, className, label }: SealProps) {
+export function Seal({ design, accent = 'ochre', size = 120, className, ghost, label }: SealProps) {
   const id = useId()
   const small = size < 90
   const { first, second } = drawSeal(design)
   const width = small ? 1 : size < 150 ? 0.72 : 0.5
-  const gilt = design.rarity === 'gilt'
-  const rare = design.rarity === 'rare'
-  const ground = gilt ? 'oklch(0.24 0.02 70)' : rare ? 'var(--accent-soft)' : 'var(--surface-raised)'
-  const inkA = gilt ? 'oklch(0.82 0.125 85)' : 'var(--accent)'
-  const inkB = gilt ? 'oklch(0.93 0.07 92)' : rare ? 'var(--gold)' : 'var(--ink)'
+  const gilt = !ghost && design.rarity === 'gilt'
+  const rare = !ghost && design.rarity === 'rare'
+  const ground = ghost ? 'transparent' : gilt ? 'oklch(0.24 0.02 70)' : rare ? 'var(--accent-soft)' : 'var(--surface-raised)'
+  const inkA = ghost ? 'var(--line-strong)' : gilt ? 'oklch(0.82 0.125 85)' : 'var(--accent)'
+  const inkB = ghost ? 'var(--line-strong)' : gilt ? 'oklch(0.93 0.07 92)' : rare ? 'var(--gold)' : 'var(--ink)'
   return (
     <svg viewBox="-110 -110 220 220" width={size} height={size} className={cn(`accent-${accent} shrink-0`, className)} role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true}>
-      <circle r="107.5" fill={ground} stroke={rare || gilt ? 'var(--gold)' : 'var(--accent-line)'} strokeWidth={small ? 2 : 1.4} />
+      <circle r="107.5" fill={ground} stroke={ghost ? 'var(--line-strong)' : rare || gilt ? 'var(--gold)' : 'var(--accent-line)'} strokeWidth={small ? 2 : 1.4} />
       {small ? null : (
         <g fill="none" stroke={inkA} strokeWidth={width} opacity={0.75}>
           <path d={RIM_A} />

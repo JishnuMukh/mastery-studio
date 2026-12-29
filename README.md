@@ -55,7 +55,7 @@ The rules live in `src/features/rewards/model` as plain functions with tests.
   (15) pay more than a new answer (10). Answering the same question again the
   same day pays 2, so there is nothing to farm.
 - **Runs** multiply ink: ×1.2 at 3 in a row, ×1.5 at 6, ×2 at 10. A miss drops
-  one step, not all of them.
+  one step, so one slip doesn't undo a long run.
 - **Streaks** need 5 questions a day. Every seventh day earns a rest day (two
   at most) that covers a day you miss.
 - **Seals** are 36 engraved designs earned for the daily goal, all three quests,
