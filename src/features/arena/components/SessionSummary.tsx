@@ -184,8 +184,11 @@ function MarginNote({ id }: { id: string }) {
 
 /** The ink receipt: one line per kind of answer, then the total running into the level bar. */
 function Earnings() {
+  const { deck } = useStudy()
   const { ledger } = useArena()
-  const { state } = useRewards()
+  const { state, today } = useRewards()
+  const day = state.days[today]
+  const left = day?.goalMet ? 0 : Math.max(Math.min(state.goal, deck.questions.length) - (day?.answers ?? 0), 0)
   const reduced = useReducedMotion()
 
   const lines = useMemo(() => {
@@ -255,6 +258,12 @@ function Earnings() {
               {streak}-day streak
             </li>
           )}
+          {left ? (
+            <li className="flex gap-2 font-medium">
+              <ArrowRight className="mt-0.5 size-4 shrink-0 text-pigment" aria-hidden />
+              {left} more to reach today’s goal and earn a seal
+            </li>
+          ) : null}
         </ul>
       </div>
     </section>

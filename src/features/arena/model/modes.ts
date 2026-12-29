@@ -10,7 +10,7 @@ export interface ModeMeta {
 }
 
 export const modeMeta: Record<StudyMode, ModeMeta> = {
-  daily: { label: 'Daily set', blurb: 'What you slipped on, what is due, and something new', icon: CalendarCheck2, group: 'core' },
+  daily: { label: 'Daily', blurb: 'What you slipped on, what is due, and something new', icon: CalendarCheck2, group: 'core' },
   practice: { label: 'Practice', blurb: 'Check each answer as you go', icon: Target, group: 'core' },
   exam: { label: 'Exam', blurb: 'Answers revealed at the end', icon: Gauge, group: 'core' },
   gauntlet: { label: 'Gauntlet', blurb: 'Gets harder. Three misses and it ends', icon: Swords, group: 'more' },

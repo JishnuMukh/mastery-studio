@@ -76,7 +76,7 @@ export function QuestionMap() {
             [
               [['1', String(optionCount)], 'Choose answer'],
               ...(wager ? [[['G', 'F', 'C'], 'Guess, fairly, certain']] : session.mode === 'exam' ? [] : [[['↵'], 'Check answer']]),
-              [['⇧ 1'], 'Cross out'],
+              [['Shift 1'], 'Cross out'],
               [optionCount < 5 ? ['5', '→'] : ['→'], 'Next question'],
               [['←'], 'Previous'],
               [['B'], 'Bookmark'],

@@ -1,4 +1,4 @@
-import { ArrowRight, BookmarkCheck, CalendarClock, Check, Coins, Gauge, Swords, Wrench, type LucideIcon } from 'lucide-react'
+import { ArrowRight, BookmarkCheck, CalendarClock, Check, Coins, Gauge, Swords, Target, Wrench, type LucideIcon } from 'lucide-react'
 import { useMemo } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useStudy } from '@/app/providers/StudyProvider'
@@ -18,8 +18,9 @@ import { SEALS, sealById, drawSeal } from '@/features/rewards/model/seals'
 import { GOALS, streakInput, streakOf } from '@/features/rewards/model/state'
 import { STREAK_MIN, studiedInLast } from '@/features/rewards/model/streak'
 import { useRewards } from '@/features/rewards/RewardsProvider'
+import { useMastery } from '@/features/mastery/model/useMastery'
 import { cn } from '@/lib/cn'
-import { daysUntil } from '@/lib/format'
+import { daysUntil, formatPercent } from '@/lib/format'
 import type { StudyMode } from '@/types/deck'
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
@@ -92,7 +93,7 @@ function DailyPlate() {
 
   return (
     <section aria-labelledby="daily-heading" className="relative isolate overflow-hidden rounded-2xl bg-[var(--plate)] px-5 py-6 text-plate-fg [--plate:var(--pigment)] sm:px-8 sm:py-8 dark:[--plate:var(--pigment-deep)]">
-      <Engraving className="absolute top-1/2 -right-28 -z-10 size-[30rem] -translate-y-1/2 opacity-25 sm:-right-20" id={plate.id} />
+      <Engraving className="absolute top-1/2 -right-44 -z-10 size-[30rem] -translate-y-1/2 opacity-25 [mask-image:linear-gradient(to_right,transparent_12%,black_52%)] sm:-right-24" id={plate.id} />
       <div className="flex items-start justify-between gap-4 text-[13px]">
         <p className="font-medium">{dateLine.format(new Date(`${today}T12:00`))}</p>
         {exam !== null && exam >= 0 ? (
@@ -105,7 +106,7 @@ function DailyPlate() {
       <h2 id="daily-heading" className="mt-7 max-w-[13ch] font-serif text-[2.6rem] leading-[1.02] tracking-[-0.02em] sm:text-[3.6rem]" style={{ fontVariationSettings: '"opsz" 72' }}>
         {heading}
       </h2>
-      <p className="mt-3 max-w-[44ch] text-[15px] text-[color-mix(in_oklch,var(--plate-fg)_86%,var(--plate))]">
+      <p className="mt-3 max-w-[34ch] text-[15px] leading-relaxed text-[color-mix(in_oklch,var(--plate-fg)_86%,var(--plate))]">
         {empty
           ? `${deck.title} has no questions yet. Write a few or paste a batch, and your first daily set is ready.`
           : set.ids.length === 0
@@ -297,15 +298,21 @@ function LevelBlock() {
 }
 
 function MoreWays() {
-  const { deck, attempts, state: study } = useStudy()
+  const { deck, attempts, state: study, topicById } = useStudy()
+  const mastery = useMastery()
   const { state } = useRewards()
   const { start } = useArena()
   const navigate = useNavigate()
   const load = useMemo(() => workload(deck, buildMemory(deck, attempts), Date.now()), [deck, attempts])
   const best = state.records.gauntlet[deck.id] ?? 0
-  const bookmarks = study.bookmarkedQuestions.length
+  const bookmarks = study.bookmarkedQuestions.filter((id) => deck.questions.some((q) => q.id === id)).length
+  // Only worth recommending once there is something to compare it with, and room to improve.
+  const topics = (mastery?.topics ?? []).filter((t) => t.answered >= 5).sort((a, b) => a.accuracy - b.accuracy)
+  const weakest = topics.length > 1 && topics[0]!.accuracy < (mastery?.targetAccuracy ?? 1) ? topics[0]! : null
+  const weakTopic = weakest ? topicById(weakest.topicId) : undefined
 
-  const ways: { mode: StudyMode; icon: LucideIcon; title: string; body: string; note?: string; off?: boolean }[] = [
+  const ways: { mode: StudyMode; topicId?: string; icon: LucideIcon; title: string; body: string; note?: string; off?: boolean }[] = [
+    ...(weakest && weakTopic ? [{ mode: 'practice' as const, topicId: weakTopic.id, icon: Target, title: 'Weak spot', body: `${weakTopic.name} is your lowest topic so far.`, note: `${formatPercent(weakest.accuracy)} right` }] : []),
     { mode: 'gauntlet', icon: Swords, title: 'Gauntlet', body: 'Questions get harder. Your third miss ends it.', note: best ? `Your best: ${best}` : 'No run yet' },
     { mode: 'wager', icon: Coins, title: 'Wager', body: 'Say how sure you are before you see the answer. Bluffing costs chips.', note: `${Math.min(10, deck.questions.length)} questions` },
     { mode: 'slips', icon: Wrench, title: 'Fix slips', body: 'Only the questions you last got wrong. Worth the most ink.', note: load.slipped.length ? `${load.slipped.length} waiting` : 'None right now', off: !load.slipped.length },
@@ -318,7 +325,7 @@ function MoreWays() {
         More ways to play
       </h2>
       <ul className="mt-3 divide-y divide-line border-y border-line">
-        {ways.map(({ mode, icon: Icon, title, body, note, off }) => (
+        {ways.map(({ mode, topicId, icon: Icon, title, body, note, off }) => (
           <li key={mode} className="flex flex-wrap items-center gap-x-5 gap-y-1 py-4 sm:flex-nowrap">
             <Icon className={cn('size-5 shrink-0', off ? 'text-ink-faint' : 'text-pigment')} aria-hidden />
             <h3 className={cn('w-32 shrink-0 font-serif text-[1.35rem] leading-none', off && 'text-ink-muted')}>{title}</h3>
@@ -329,7 +336,7 @@ function MoreWays() {
               disabled={off}
               aria-label={`Play ${title}`}
               onClick={() => {
-                start({ mode })
+                start({ mode, topicId })
                 navigate('/arena')
               }}
             >

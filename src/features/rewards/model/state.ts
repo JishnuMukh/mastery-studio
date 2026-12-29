@@ -286,6 +286,9 @@ export function seedFromHistory(decks: Deck[], attempts: Attempt[]): RewardsStat
     log.counted = true
     memory.set(key, advance(memory.get(key), a, deck.examDate))
   }
+  // Something to open on day one, for work that was done before seals existed.
+  const last = attempts.at(-1)
+  if (last && state.ink > 0) state.pending = [{ reason: 'history', at: last.at, accent: deckById.get(last.deckId)?.topics.find((t) => t.id === last.topicId)?.accent ?? 'ochre' }]
   return state
 }
 
@@ -296,7 +299,7 @@ const count = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? Mat
 const strings = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [])
 const DAY = /^\d{4}-\d{2}-\d{2}$/
 const ACCENTS = ['ochre', 'lapis', 'moss', 'rosewood', 'teal']
-const REASONS = ['goal', 'quests', 'level', 'streak']
+const REASONS = ['goal', 'quests', 'level', 'streak', 'history']
 const QUESTS = ['due', 'fix', 'run', 'topics', 'new', 'wager', 'gauntlet', 'exam', 'lab', 'trap']
 
 /** Reads stored or restored rewards. Returns null when there are none. */

@@ -70,7 +70,7 @@ export function Seal({ design, accent = 'ochre', size = 120, className, label }:
 /** A place kept for a seal that has not been earned. */
 export function BlankSeal({ size = 120, className }: { size?: number; className?: string }) {
   return (
-    <svg viewBox="-110 -110 220 220" width={size} height={size} className={cn('shrink-0 text-line-strong', className)} aria-hidden>
+    <svg viewBox="-110 -110 220 220" width={size} height={size} className={cn('shrink-0 text-ink-faint/70', className)} aria-hidden>
       <circle r="106" fill="none" stroke="currentColor" strokeWidth={size < 90 ? 2.4 : 1.6} strokeDasharray="5 7" />
       <circle r="4" fill="currentColor" />
     </svg>

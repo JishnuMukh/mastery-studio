@@ -35,6 +35,8 @@ export function SessionStrip() {
         <ProgressRuler className="flex-1" />
         {session.mode === 'gauntlet' ? <Strikes /> : session.mode === 'wager' ? <ChipCount /> : null}
         {done ? null : <RunMeter />}
+        {done ? null : (
+          <>
         <div className="hidden sm:block">
           <QuestionTimer />
         </div>
@@ -42,7 +44,7 @@ export function SessionStrip() {
           <Button
             variant="ghost"
             size="icon"
-            disabled={!current || done}
+            disabled={!current}
             aria-pressed={bookmarked}
             aria-label={bookmarked ? 'Remove bookmark' : 'Bookmark this question'}
             aria-keyshortcuts="B"
@@ -54,6 +56,8 @@ export function SessionStrip() {
             </motion.span>
           </Button>
         </Tip>
+          </>
+        )}
       </div>
     </div>
   )

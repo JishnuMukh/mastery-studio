@@ -7,7 +7,7 @@ import type { TopicAccent } from '@/types/deck'
  * complete.
  */
 export type Rarity = 'common' | 'fine' | 'rare' | 'gilt'
-export type SealReason = 'goal' | 'quests' | 'level' | 'streak'
+export type SealReason = 'goal' | 'quests' | 'level' | 'streak' | 'history'
 
 export type Layer =
   /** r = cos(k·θ): `k` petals when odd, 2k when even. */

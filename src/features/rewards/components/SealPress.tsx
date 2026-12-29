@@ -13,6 +13,7 @@ export const reasonText: Record<SealReason, string> = {
   goal: 'for reaching your daily goal',
   quests: 'for finishing every quest today',
   level: 'for reaching a new level',
+  history: 'for the studying you had already done',
   streak: 'for seven more days in a row',
 }
 

@@ -31,21 +31,21 @@ export function FeedbackPanel({ question, response, explanationOpen, onToggleExp
       initial={{ opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.24, ease: [0.25, 1, 0.5, 1] }}
-      className="mt-8 border-t border-line pt-6"
+      className="mt-6 border-t border-line pt-5"
     >
       <div role="status" className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <span className={cn('inline-flex items-center gap-2 text-[15px] font-semibold', correct ? 'text-success' : 'text-danger')}>
           {correct ? <CircleCheck className="size-5" aria-hidden /> : <CircleX className="size-5" aria-hidden />}
           {correct ? 'Correct' : `Not quite. The answer is option ${question.answerIndex + 1}.`}
         </span>
-        <span className="text-[13px] text-ink-muted tabular">Answered in {formatClock(response.elapsedMs)}</span>
+        {award && award.total > 0 ? (
+          <span className="flex flex-wrap items-baseline gap-x-2 text-[15px]">
+            <span className={cn('font-semibold tabular', award.kind === 'nemesis' ? 'text-gold-ink' : 'text-pigment')}>+{award.total} ink</span>
+            <span className="font-serif text-ink-muted italic">{awardNote(award)}</span>
+          </span>
+        ) : null}
+        <span className="ml-auto text-[13px] text-ink-muted tabular">{formatClock(response.elapsedMs)}</span>
       </div>
-      {award && award.total > 0 ? (
-        <p className="mt-2 flex flex-wrap items-baseline gap-x-2 text-[15px]">
-          <span className={cn('font-semibold tabular', award.kind === 'nemesis' ? 'text-gold-ink' : 'text-pigment')}>+{award.total} ink</span>
-          <span className="font-serif text-ink-muted italic">{awardNote(award)}</span>
-        </p>
-      ) : null}
       {stake ? (
         <p className="mt-1 text-[13px] text-ink-muted">
           You said “{stake.label.toLowerCase()}”:{' '}
@@ -54,7 +54,7 @@ export function FeedbackPanel({ question, response, explanationOpen, onToggleExp
       ) : null}
 
       {question.explanation ? (
-      <div className="mt-5">
+      <div className="mt-3">
         <button
           type="button"
           onClick={onToggleExplanation}
