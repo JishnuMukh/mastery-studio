@@ -59,6 +59,7 @@ function SnapshotSummary({ snapshot, heading }: { snapshot: BackupSnapshot; head
     ['Questions', String(questions)],
     ['Answers recorded', String(snapshot.attempts.length)],
     ['Bookmarks', String(bookmarks)],
+    ...(snapshot.rewards ? ([['Rewards', `${snapshot.rewards.ink.toLocaleString()} ink, ${plural(snapshot.rewards.seals.length, 'seal')}`]] as [string, string][]) : []),
     ['Created', formatLongDate(snapshot.exportedAt)],
   ]
   return (
@@ -81,7 +82,7 @@ function ExportPanel({ onExport }: { onExport: () => void }) {
   const snapshot = useMemo(() => build(), [build])
   return (
     <div className="space-y-4">
-      <p className="text-sm text-ink-muted">Download one JSON file with every deck, your answer history, bookmarks, trap reviews, challenge work and preferences.</p>
+      <p className="text-sm text-ink-muted">Download one JSON file with every deck, your answer history, bookmarks, trap reviews, challenge work, ink, streak and seals.</p>
       <SnapshotSummary snapshot={snapshot} heading="This backup contains" />
       <Button variant="primary" onClick={onExport} disabled={!snapshot.decks.length}>
         <FileJson aria-hidden />

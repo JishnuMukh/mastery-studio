@@ -1,8 +1,9 @@
 import type { RestoreData } from '@/app/providers/StudyProvider'
 import { readLibraryState, type DeckProgress, type LibraryState } from '@/app/providers/studyState'
 import type { ThemePreference } from '@/app/providers/ThemeProvider'
+import { readRewards, type RewardsState } from '@/features/rewards/model/state'
 import { normalizeDeck } from '@/features/decks/model/normalize'
-import type { Deck } from '@/types/deck'
+import { isStudyMode, type Deck } from '@/types/deck'
 import type { Attempt } from '@/types/progress'
 
 /**
@@ -21,10 +22,12 @@ export interface BackupSnapshot {
   decks: Deck[]
   progress: Record<string, DeckProgress>
   attempts: Attempt[]
+  /** Ink, streak, seals and quests. Added in version B; version A ignores it. */
+  rewards?: RewardsState
 }
 
-export function buildSnapshot(input: { library: LibraryState; decks: Deck[]; attempts: Attempt[]; theme: ThemePreference }, now = new Date()): BackupSnapshot {
-  const { library, decks, attempts, theme } = input
+export function buildSnapshot(input: { library: LibraryState; decks: Deck[]; attempts: Attempt[]; theme: ThemePreference; rewards?: RewardsState }, now = new Date()): BackupSnapshot {
+  const { library, decks, attempts, theme, rewards } = input
   const deckIds = new Set(decks.map((d) => d.id))
   return {
     app: BACKUP_APP,
@@ -34,6 +37,7 @@ export function buildSnapshot(input: { library: LibraryState; decks: Deck[]; att
     decks,
     progress: Object.fromEntries(Object.entries(library.progress).filter(([id]) => deckIds.has(id))),
     attempts: attempts.filter((a) => deckIds.has(a.deckId)).map(({ id: _id, ...a }) => a),
+    ...(rewards ? { rewards } : {}),
   }
 }
 
@@ -48,7 +52,7 @@ const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'obj
 
 function readAttempt(v: unknown, deckIds: Set<string>): Attempt | null {
   if (!isObject(v)) return null
-  const { deckId, questionId, topicId, selected, correct, elapsedMs, at, sessionId, mode } = v
+  const { deckId, questionId, topicId, selected, correct, elapsedMs, at, sessionId, mode, confidence } = v
   if (typeof deckId !== 'string' || !deckIds.has(deckId) || typeof questionId !== 'string' || typeof topicId !== 'string') return null
   if (typeof selected !== 'number' || typeof correct !== 'boolean' || typeof elapsedMs !== 'number' || typeof at !== 'number') return null
   return {
@@ -60,7 +64,8 @@ function readAttempt(v: unknown, deckIds: Set<string>): Attempt | null {
     elapsedMs: Math.max(0, elapsedMs),
     at,
     sessionId: typeof sessionId === 'string' ? sessionId : `${deckId}:${at}`,
-    mode: mode === 'exam' || mode === 'review' ? mode : 'practice',
+    mode: isStudyMode(mode) ? mode : 'practice',
+    ...(confidence === 1 || confidence === 2 || confidence === 3 ? { confidence } : {}),
   }
 }
 
@@ -85,6 +90,7 @@ export function validateSnapshot(value: unknown): ParseResult {
   const prefs = isObject(value.preferences) ? value.preferences : {}
   const library = readLibraryState({ ...prefs, progress: value.progress })
   if (library.deckId && !deckIds.has(library.deckId)) library.deckId = decks[0]?.id ?? null
+  const rewards = readRewards(value.rewards) ?? undefined
   const theme: ThemePreference = prefs.theme === 'light' || prefs.theme === 'dark' ? prefs.theme : 'system'
   const snapshot: BackupSnapshot = {
     app: BACKUP_APP,
@@ -94,8 +100,9 @@ export function validateSnapshot(value: unknown): ParseResult {
     decks,
     progress: library.progress,
     attempts,
+    ...(rewards ? { rewards } : {}),
   }
-  return { ok: true, backup: { snapshot, restore: { decks, attempts, library }, theme } }
+  return { ok: true, backup: { snapshot, restore: { decks, attempts, library, rewards }, theme } }
 }
 
 export function parseBackupJson(text: string): ParseResult {

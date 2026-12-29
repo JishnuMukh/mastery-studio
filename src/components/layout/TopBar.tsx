@@ -2,8 +2,9 @@ import { useLocation } from 'react-router'
 import { useStudy } from '@/app/providers/StudyProvider'
 import { BrandMark } from '@/components/shared/BrandMark'
 import { DeckSwitcher } from '@/components/navigation/DeckSwitcher'
+import { InkCounter } from '@/features/rewards/components/InkCounter'
 import { navItems } from '@/components/navigation/navItems'
-import { BackupMenu, CommandTrigger, ThemeMenu } from '@/components/navigation/UtilityMenus'
+import { BackupMenu, CommandTrigger, SettingsMenu } from '@/components/navigation/UtilityMenus'
 
 /** Consistent utility bar above every view. */
 export function TopBar() {
@@ -29,6 +30,7 @@ export function TopBar() {
       <div className="hidden w-64 sm:block">
         <CommandTrigger />
       </div>
+      <InkCounter />
       <div className="flex items-center gap-0.5">
         <div className="sm:hidden">
           <CommandTrigger compact />
@@ -36,10 +38,10 @@ export function TopBar() {
         <div className="hidden xl:block">
           <BackupMenu showLabel />
         </div>
-        <div className="xl:hidden">
+        <div className="hidden sm:block xl:hidden">
           <BackupMenu />
         </div>
-        <ThemeMenu />
+        <SettingsMenu />
       </div>
     </header>
   )

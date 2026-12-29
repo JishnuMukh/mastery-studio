@@ -5,7 +5,9 @@ import { useStudy } from '@/app/providers/StudyProvider'
 import { cn } from '@/lib/cn'
 import { formatClock, typeset } from '@/lib/format'
 import type { Question } from '@/types/deck'
-import type { QuestionResponse } from '../model/session'
+import { useArena } from '../model/ArenaSessionProvider'
+import { CHIPS, type QuestionResponse } from '../model/session'
+import { awardNote } from '@/features/rewards/describe'
 
 interface FeedbackPanelProps {
   question: Question
@@ -17,6 +19,8 @@ interface FeedbackPanelProps {
 /** Result, explanation and trap note shown once an answer is checked. */
 export function FeedbackPanel({ question, response, explanationOpen, onToggleExplanation }: FeedbackPanelProps) {
   const { deck } = useStudy()
+  const { award } = useArena()
+  const stake = response.confidence ? CHIPS[response.confidence] : null
   const correct = response.selected === question.answerIndex
   const relatedTrap = deck.traps.find((t) => t.relatedQuestionId === question.id)
   const explanationId = `explanation-${question.id}`
@@ -34,8 +38,20 @@ export function FeedbackPanel({ question, response, explanationOpen, onToggleExp
           {correct ? <CircleCheck className="size-5" aria-hidden /> : <CircleX className="size-5" aria-hidden />}
           {correct ? 'Correct' : `Not quite. The answer is option ${question.answerIndex + 1}.`}
         </span>
-        <span className="font-mono text-xs text-ink-faint tabular">Answered in {formatClock(response.elapsedMs)}</span>
+        <span className="text-[13px] text-ink-muted tabular">Answered in {formatClock(response.elapsedMs)}</span>
       </div>
+      {award && award.total > 0 ? (
+        <p className="mt-2 flex flex-wrap items-baseline gap-x-2 text-[15px]">
+          <span className={cn('font-semibold tabular', award.kind === 'nemesis' ? 'text-gold-ink' : 'text-pigment')}>+{award.total} ink</span>
+          <span className="font-serif text-ink-muted italic">{awardNote(award)}</span>
+        </p>
+      ) : null}
+      {stake ? (
+        <p className="mt-1 text-[13px] text-ink-muted">
+          You said “{stake.label.toLowerCase()}”:{' '}
+          <span className={cn('font-semibold tabular', correct ? 'text-success' : stake.wrong ? 'text-danger' : 'text-ink')}>{correct ? `+${stake.right}` : stake.wrong ? `−${-stake.wrong}` : '0'} chips</span>
+        </p>
+      ) : null}
 
       {question.explanation ? (
       <div className="mt-5">
@@ -69,7 +85,7 @@ export function FeedbackPanel({ question, response, explanationOpen, onToggleExp
       ) : null}
 
       {question.trap ? (
-        <aside aria-label="Trap note" className="mt-6 rounded-r-lg border-l-2 border-caution bg-caution-soft py-3.5 pr-4 pl-4">
+        <aside aria-label="Trap note" className="mt-6 rounded-lg border border-caution-line bg-caution-soft px-4 py-3.5">
           <p className="flex items-center gap-2 text-[13px] font-semibold text-caution">
             <TriangleAlert className="size-4" aria-hidden />
             Trap: {question.trap.title}

@@ -10,7 +10,7 @@ export function NotFound() {
       title="This page does not exist"
       body="The link may be out of date. Head back to the Practice Arena to keep studying."
       action={
-        <Link to="/arena" className="inline-flex h-9 items-center rounded-md bg-primary px-3.5 text-sm font-medium text-primary-fg hover:bg-primary-hover">
+        <Link to="/today" className="inline-flex h-9 items-center rounded-md bg-primary px-3.5 text-sm font-medium text-primary-fg hover:bg-primary-hover">
           Open Practice Arena
         </Link>
       }

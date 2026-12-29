@@ -24,6 +24,17 @@ export function ProgressRuler({ className }: { className?: string }) {
   const done = session.completedAt !== null
   const position = done ? 1 : (session.index + 1) / Math.max(total, 1)
 
+  // Ticks thinner than a few pixels cannot be read or clicked; long sets show a plain bar instead.
+  if (total > 40) {
+    return (
+      <div className={cn('min-w-0', className)} role="img" aria-label={`Question ${session.index + 1} of ${total}`}>
+        <div className="h-1.5 overflow-hidden rounded-full bg-line-strong">
+          <motion.div className="h-full origin-left rounded-full bg-ink" initial={false} animate={{ scaleX: position }} transition={{ type: 'spring', stiffness: 180, damping: 28 }} />
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className={cn('min-w-0', className)}>
       <ol className="flex h-4 items-center gap-[3px]" aria-label="Question progress">

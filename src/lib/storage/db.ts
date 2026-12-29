@@ -11,7 +11,12 @@ import type { Attempt } from '@/types/progress'
  * runs against memory and `persistent` is false, so the UI can say so.
  */
 
-const DB_NAME = 'mastery-studio'
+/**
+ * Version B keeps its own database. Version A lives at the same web address
+ * and uses `mastery-studio`, so sharing one would let either change the other.
+ */
+const DB_NAME = 'mastery-studio-b'
+const VERSION_A_DB = 'mastery-studio'
 const DB_VERSION = 1
 
 export interface StorageBackend {
@@ -151,6 +156,30 @@ function memoryBackend(): StorageBackend {
       return [...attempts]
     },
   }
+}
+
+type StoredData = Awaited<ReturnType<StorageBackend['loadAll']>>
+
+/** Reads version A's decks and progress without changing them. Null when there are none. */
+export function readVersionA(): Promise<StoredData | null> {
+  return new Promise((resolve) => {
+    if (typeof indexedDB === 'undefined') return resolve(null)
+    const req = indexedDB.open(VERSION_A_DB)
+    // An upgrade means the database did not exist. Abort so none is created.
+    req.onupgradeneeded = () => req.transaction?.abort()
+    req.onblocked = req.onerror = (event) => {
+      event.preventDefault?.()
+      resolve(null)
+    }
+    req.onsuccess = () => {
+      const db = req.result
+      indexedDbBackend(db)
+        .loadAll()
+        .then((data) => resolve(data.decks.length ? data : null))
+        .catch(() => resolve(null))
+        .finally(() => db.close())
+    }
+  })
 }
 
 let backend: Promise<StorageBackend> | null = null

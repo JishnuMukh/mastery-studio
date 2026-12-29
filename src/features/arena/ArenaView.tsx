@@ -1,4 +1,4 @@
-import { BookmarkPlus, ListPlus, SearchX } from 'lucide-react'
+import { BookmarkPlus, CircleCheck, ListPlus, SearchX } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { useSearchParams } from 'react-router'
 import { useStudy } from '@/app/providers/StudyProvider'
@@ -39,7 +39,17 @@ function useTopicParam() {
 export function ArenaView() {
   const { deck, state, setMode, setTopic } = useStudy()
   const { openDeckEditor } = useDeckEditor()
-  const { session } = useArena()
+  const { session, start, setVisible } = useArena()
+  // The clock runs only while a question is actually on screen.
+  useEffect(() => {
+    const sync = () => setVisible(document.visibilityState === 'visible')
+    sync()
+    document.addEventListener('visibilitychange', sync)
+    return () => {
+      document.removeEventListener('visibilitychange', sync)
+      setVisible(false)
+    }
+  }, [setVisible, session.key])
   useTopicParam()
   useArenaKeyboard(true)
 
@@ -71,10 +81,34 @@ export function ArenaView() {
               className="py-20"
               icon={<BookmarkPlus />}
               title="No bookmarked questions here yet"
-              body="Review mode replays the questions you bookmark. Press B on any question in Practice mode to add it."
+              body="Press B on any question to bookmark it, and it will be waiting here."
               action={
                 <Button variant="primary" onClick={() => setMode('practice')}>
-                  Switch to Practice mode
+                  Practise instead
+                </Button>
+              }
+            />
+          ) : state.mode === 'slips' ? (
+            <EmptyState
+              className="py-20"
+              icon={<CircleCheck />}
+              title="Nothing to fix"
+              body="Every question you have answered, you last got right. Misses show up here as soon as you make them."
+              action={
+                <Button variant="primary" onClick={() => start({ mode: 'daily' })}>
+                  Do a daily set
+                </Button>
+              }
+            />
+          ) : state.mode === 'daily' && deck.questions.some((q) => state.topicId === 'all' || q.topicId === state.topicId) ? (
+            <EmptyState
+              className="py-20"
+              icon={<CircleCheck />}
+              title="Nothing left for today"
+              body="You have answered everything here correctly today. Come back tomorrow, or walk through it all again in Practice."
+              action={
+                <Button variant="primary" onClick={() => setMode('practice')}>
+                  Open Practice
                 </Button>
               }
             />

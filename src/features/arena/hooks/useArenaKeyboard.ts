@@ -1,12 +1,13 @@
 import { useEffect } from 'react'
 import { isOverlayOpen, useHotkeys } from '@/hooks/useHotkeys'
 import type { OptionIndex } from '@/types/deck'
+import type { Confidence } from '@/types/progress'
 import { useArena } from '../model/ArenaSessionProvider'
 import { useStudy } from '@/app/providers/StudyProvider'
 
 /**
  * Arena shortcuts: 1–n choose (n = option count, up to 6), Enter checks,
- * → advances (also 5 when a question has fewer than five options), ← goes back,
+ * Shift+n crosses out, G/F/C stake a wager, → advances (also 5 when a question has fewer than five options), ← goes back,
  * B bookmarks, E toggles the explanation.
  */
 export function useArenaKeyboard(enabled: boolean) {
@@ -41,7 +42,19 @@ export function useArenaKeyboard(enabled: boolean) {
       const key = event.key
 
       const optionCount = current?.options.length ?? 0
-      if (/^[1-6]$/.test(key) && Number(key) <= optionCount && !done && current) {
+      const digit = /^Digit([1-6])$/.exec(event.code)?.[1]
+      if (event.shiftKey && digit && Number(digit) <= optionCount && !done && !response.checked) {
+        event.preventDefault()
+        arena.strike(Number(digit) - 1)
+        return
+      }
+      const stake = ({ g: 1, f: 2, c: 3 } as Record<string, Confidence>)[key.toLowerCase()]
+      if (stake && state.mode === 'wager' && !done && response.selected !== null && !response.checked) {
+        event.preventDefault()
+        arena.check(stake)
+        return
+      }
+      if (!event.shiftKey && /^[1-6]$/.test(key) && Number(key) <= optionCount && !done && current) {
         event.preventDefault()
         arena.select((Number(key) - 1) as OptionIndex)
         return
@@ -49,8 +62,16 @@ export function useArenaKeyboard(enabled: boolean) {
       if (key === 'Enter') {
         // Buttons and links handle Enter themselves; answer options defer to us.
         if (target && target.closest('button, a') && !target.closest('[data-answer-option]')) return
-        if (done || !current) return
+        if (done) {
+          const primary = document.querySelector<HTMLButtonElement>('[data-finish-primary]')
+          if (primary) event.preventDefault()
+          primary?.click()
+          return
+        }
+        if (!current) return
         event.preventDefault()
+        // A wager is checked by naming your confidence, not by Enter.
+        if (state.mode === 'wager' && !response.checked) return
         if (state.mode !== 'exam' && response.selected !== null && !response.checked) arena.check()
         else if (response.checked || state.mode === 'exam') arena.next()
         return

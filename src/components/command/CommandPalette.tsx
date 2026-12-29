@@ -6,6 +6,7 @@ import {
   ListPlus,
   Settings2,
   BookOpen,
+  CalendarCheck2,
   Check,
   ClipboardCopy,
   Crosshair,
@@ -18,9 +19,12 @@ import {
   Radar,
   Search,
   SkipBack,
+  Stamp,
   Sun,
   TriangleAlert,
   Upload,
+  Volume2,
+  VolumeX,
 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useNavigate } from 'react-router'
@@ -31,6 +35,8 @@ import { TopicEmblem } from '@/components/shared/TopicEmblem'
 import { Dialog, DialogContent } from '@/components/ui/Dialog'
 import { Kbd } from '@/components/ui/Kbd'
 import { useArena } from '@/features/arena/model/ArenaSessionProvider'
+import { INK_COLORS, levelFor } from '@/features/rewards/model/ink'
+import { useRewards } from '@/features/rewards/RewardsProvider'
 import { useBackup } from '@/features/backups/BackupProvider'
 import { modeMeta } from '@/features/arena/model/modes'
 import type { StudyMode } from '@/types/deck'
@@ -55,11 +61,13 @@ export function CommandPalette() {
 
 function PaletteBody({ close }: { close: () => void }) {
   const navigate = useNavigate()
-  const { deck, decks, state, setDeck, setTopic, setMode } = useStudy()
+  const { deck, decks, state, setDeck, setTopic } = useStudy()
   const editor = useDeckEditor()
   const { preference, setPreference } = useTheme()
   const arena = useArena()
   const backup = useBackup()
+  const rewards = useRewards()
+  const inks = INK_COLORS.filter((c) => c.level <= levelFor(rewards.state.ink).level)
 
   const run = (fn: () => void) => () => {
     close()
@@ -86,6 +94,9 @@ function PaletteBody({ close }: { close: () => void }) {
         <Command.Empty className="px-3 py-10 text-center text-sm text-ink-muted">No matching commands. Try a view name, a topic or “theme”.</Command.Empty>
 
         <Command.Group heading="Go to">
+          <Item icon={<CalendarCheck2 />} onSelect={run(() => navigate('/today'))} keywords={['home', 'daily', 'streak', 'quests']}>
+            Today
+          </Item>
           <Item icon={<Crosshair />} onSelect={run(() => navigate('/arena'))}>
             Practice Arena
           </Item>
@@ -97,6 +108,9 @@ function PaletteBody({ close }: { close: () => void }) {
           </Item>
           <Item icon={<TriangleAlert />} onSelect={run(() => navigate('/traps'))}>
             Trap Sheet
+          </Item>
+          <Item icon={<Stamp />} onSelect={run(() => navigate('/collection'))} keywords={['seals', 'rewards', 'records', 'heatmap', 'level']}>
+            Collection
           </Item>
         </Command.Group>
 
@@ -113,8 +127,8 @@ function PaletteBody({ close }: { close: () => void }) {
           {(Object.keys(modeMeta) as StudyMode[]).map((m) => {
             const Icon = modeMeta[m].icon
             return (
-              <Item key={m} icon={<Icon />} onSelect={toArena(() => setMode(m))} active={state.mode === m} keywords={['mode', modeMeta[m].blurb]}>
-                {`${modeMeta[m].label} mode`}
+              <Item key={m} icon={<Icon />} onSelect={toArena(() => arena.start({ mode: m, topicId: state.topicId }))} active={state.mode === m} keywords={['mode', modeMeta[m].blurb]}>
+                {modeMeta[m].label}
               </Item>
             )
           })}
@@ -167,6 +181,17 @@ function PaletteBody({ close }: { close: () => void }) {
           ).map(([value, label, icon]) => (
             <Item key={value} icon={icon} onSelect={run(() => setPreference(value))} active={preference === value} keywords={['theme', 'appearance', 'color']}>
               {label}
+            </Item>
+          ))}
+        </Command.Group>
+
+        <Command.Group heading="Rewards">
+          <Item icon={rewards.state.sound ? <Volume2 /> : <VolumeX />} onSelect={run(() => rewards.setSound(!rewards.state.sound))} keywords={['sound', 'mute', 'audio']}>
+            {rewards.state.sound ? 'Turn sound off' : 'Turn sound on'}
+          </Item>
+          {inks.map((c) => (
+            <Item key={c.id} icon={<span className="size-3.5 rounded-full" style={{ background: c.swatch }} />} onSelect={run(() => rewards.setInkColor(c.id))} active={rewards.state.inkColor === c.id} keywords={['ink', 'colour', 'color']}>
+              {`${c.name} ink`}
             </Item>
           ))}
         </Command.Group>

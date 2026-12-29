@@ -1,13 +1,17 @@
 import type { OptionIndex, Question, StudyMode } from '@/types/deck'
+import type { Confidence } from '@/types/progress'
 
 /**
- * Pure session logic for the Practice Arena. No React, no DOM:
- * the future scoring/persistence engine can reuse or replace it.
+ * Pure session logic for the Practice Arena. No React, no DOM.
  */
 export interface QuestionResponse {
   selected: OptionIndex | null
   checked: boolean
   elapsedMs: number
+  /** Options crossed out while thinking. */
+  struck?: OptionIndex[]
+  /** Wager only. */
+  confidence?: Confidence
 }
 
 export interface SessionState {
@@ -26,7 +30,12 @@ export interface SessionState {
 export type SessionAction =
   | { type: 'reset'; key: string; mode: StudyMode; questionIds: string[]; startIndex?: number; now: number }
   | { type: 'select'; option: OptionIndex; now: number }
-  | { type: 'check'; now: number }
+  | { type: 'check'; now: number; confidence?: Confidence }
+  | { type: 'strike'; option: OptionIndex }
+  /** The arena left or came back on screen: only time spent looking at a question counts. */
+  | { type: 'visible'; on: boolean; now: number }
+  /** The deck was edited: keep answers, drop deleted questions, take in new ones. */
+  | { type: 'sync'; questionIds: string[]; now: number }
   | { type: 'go'; index: number; now: number }
   | { type: 'complete'; now: number }
   | { type: 'toggle-explanation'; open?: boolean }
@@ -67,7 +76,33 @@ export function sessionReducer(s: SessionState, a: SessionAction): SessionState 
       if (!id || s.completedAt) return s
       const r = responseFor(s, id)
       if (r.checked) return s
-      return { ...s, responses: { ...s.responses, [id]: { ...r, selected: a.option } } }
+      return { ...s, responses: { ...s.responses, [id]: { ...r, selected: a.option, struck: r.struck?.filter((o) => o !== a.option) } } }
+    }
+    case 'visible': {
+      if (!a.on) return pause(s, a.now)
+      const id = currentId(s)
+      if (!id || s.completedAt || s.runningSince !== null || responseFor(s, id).checked) return s
+      return { ...s, runningSince: a.now }
+    }
+    case 'strike': {
+      const id = currentId(s)
+      if (!id || s.completedAt) return s
+      const r = responseFor(s, id)
+      if (r.checked) return s
+      const struck = r.struck ?? []
+      const on = !struck.includes(a.option)
+      return {
+        ...s,
+        responses: { ...s.responses, [id]: { ...r, struck: on ? [...struck, a.option] : struck.filter((o) => o !== a.option), selected: on && r.selected === a.option ? null : r.selected } },
+      }
+    }
+    case 'sync': {
+      const here = currentId(s)
+      const index = here ? a.questionIds.indexOf(here) : -1
+      const next = { ...s, questionIds: a.questionIds, index: index >= 0 ? index : Math.min(s.index, Math.max(a.questionIds.length - 1, 0)) }
+      if (!a.questionIds.length) return { ...next, runningSince: null }
+      const answered = responseFor(next, currentId(next)).checked
+      return { ...next, runningSince: s.completedAt || answered ? null : (s.runningSince ?? a.now) }
     }
     case 'check': {
       const id = currentId(s)
@@ -75,7 +110,7 @@ export function sessionReducer(s: SessionState, a: SessionAction): SessionState 
       const r = responseFor(s, id)
       if (r.selected === null || r.checked) return s
       const paused = pause(s, a.now)
-      return { ...paused, explanationOpen: true, responses: { ...paused.responses, [id]: { ...responseFor(paused, id), checked: true } } }
+      return { ...paused, explanationOpen: true, responses: { ...paused.responses, [id]: { ...responseFor(paused, id), checked: true, ...(a.confidence ? { confidence: a.confidence } : {}) } } }
     }
     case 'go': {
       if (a.index === s.index && !s.completedAt) return s
@@ -126,4 +161,34 @@ export function markFor(r: QuestionResponse, q: Question | undefined): QuestionM
   if (r.selected === null) return 'unanswered'
   if (!r.checked || !q) return 'selected'
   return r.selected === q.answerIndex ? 'correct' : 'incorrect'
+}
+
+/* ---------- Gauntlet and Wager ---------- */
+
+/** A gauntlet ends on the third miss. */
+export const STRIKES = 3
+
+export function tally(s: SessionState, questions: Map<string, Question>) {
+  let correct = 0
+  let misses = 0
+  let chips = 0
+  for (const id of s.questionIds) {
+    const r = responseFor(s, id)
+    if (!r.checked || r.selected === null) continue
+    const right = questions.get(id)?.answerIndex === r.selected
+    if (right) correct++
+    else misses++
+    if (r.confidence) chips += CHIPS[r.confidence][right ? 'right' : 'wrong']
+  }
+  return { correct, misses, chips }
+}
+
+/**
+ * Certainty-based marking: honest confidence scores best on average.
+ * "Certain" only pays off above 80% sure, "Fairly sure" above 67%.
+ */
+export const CHIPS: Record<Confidence, { label: string; key: string; right: number; wrong: number }> = {
+  1: { label: 'Guess', key: 'G', right: 1, wrong: 0 },
+  2: { label: 'Fairly sure', key: 'F', right: 2, wrong: -2 },
+  3: { label: 'Certain', key: 'C', right: 3, wrong: -6 },
 }

@@ -6,6 +6,7 @@ import { Tip } from '@/components/ui/Tooltip'
 import { cn } from '@/lib/cn'
 import { pad2 } from '@/lib/format'
 import { useArena } from '../model/ArenaSessionProvider'
+import { ChipCount, RunMeter, Strikes } from './RunMeter'
 import { ProgressRuler } from './ProgressRuler'
 import { QuestionTimer } from './QuestionTimer'
 
@@ -27,12 +28,16 @@ export function SessionStrip() {
             <>
               <span className="sr-only">Question </span>
               <span className="font-semibold text-ink">{pad2(session.index + 1)}</span>
-              <span className="text-ink-faint"> / {pad2(total)}</span>
+              {session.mode === 'gauntlet' ? null : <span className="text-ink-faint"> / {pad2(total)}</span>}
             </>
           )}
         </p>
         <ProgressRuler className="flex-1" />
-        <QuestionTimer />
+        {session.mode === 'gauntlet' ? <Strikes /> : session.mode === 'wager' ? <ChipCount /> : null}
+        {done ? null : <RunMeter />}
+        <div className="hidden sm:block">
+          <QuestionTimer />
+        </div>
         <Tip label={bookmarked ? 'Remove bookmark (B)' : 'Bookmark question (B)'}>
           <Button
             variant="ghost"

@@ -5,6 +5,7 @@ import { useStudy } from '@/app/providers/StudyProvider'
 import { SeverityMark } from '@/components/shared/SeverityMark'
 import { TopicEmblem } from '@/components/shared/TopicEmblem'
 import { Button } from '@/components/ui/Button'
+import { useRewards } from '@/features/rewards/RewardsProvider'
 import { useArena } from '@/features/arena/model/ArenaSessionProvider'
 import { cn } from '@/lib/cn'
 import { typeset } from '@/lib/format'
@@ -13,6 +14,7 @@ import type { Trap } from '@/types/deck'
 export function TrapEntry({ trap, compact, highlighted }: { trap: Trap; compact: boolean; highlighted: boolean }) {
   const { deck, state, topicById, toggleTrapReviewed, toggleTrapBookmark } = useStudy()
   const { focusQuestion } = useArena()
+  const { record } = useRewards()
   const navigate = useNavigate()
   const topic = topicById(trap.topicId)
   const reviewed = state.reviewedTraps.includes(trap.id)
@@ -50,7 +52,10 @@ export function TrapEntry({ trap, compact, highlighted }: { trap: Trap; compact:
             <Button
               size="sm"
               aria-pressed={reviewed}
-              onClick={() => toggleTrapReviewed(trap.id)}
+              onClick={() => {
+                if (!reviewed) record({ type: 'trap', key: `trap:${deck.id}:${trap.id}` }, topic?.accent ?? 'ochre')
+                toggleTrapReviewed(trap.id)
+              }}
               className={cn(reviewed && 'border-success-line bg-success-soft text-success hover:border-success-line hover:bg-success-soft')}
             >
               <Check aria-hidden />

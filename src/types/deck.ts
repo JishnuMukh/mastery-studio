@@ -94,5 +94,7 @@ export interface Deck {
   traps: Trap[]
 }
 
-export type StudyMode = 'practice' | 'exam' | 'review'
+export const STUDY_MODES = ['daily', 'practice', 'exam', 'review', 'slips', 'wager', 'gauntlet'] as const
+export type StudyMode = (typeof STUDY_MODES)[number]
+export const isStudyMode = (v: unknown): v is StudyMode => STUDY_MODES.includes(v as StudyMode)
 export type TopicFilter = 'all' | (string & {})

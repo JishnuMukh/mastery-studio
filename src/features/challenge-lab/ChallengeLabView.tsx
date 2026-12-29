@@ -88,10 +88,10 @@ export function ChallengeLabView() {
                   onClick={() => update({ topic: t.id === 'all' ? null : t.id })}
                   className={cn(
                     'inline-flex h-7 items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium transition-colors',
-                    on ? 'border-ink bg-ink text-primary-fg' : 'border-line text-ink-muted hover:border-line-strong hover:text-ink',
+                    on ? 'border-ink bg-ink text-canvas' : 'border-line text-ink-muted hover:border-line-strong hover:text-ink',
                   )}
                 >
-                  {topic ? <TopicEmblem topic={topic} size={13} plate={false} className={on ? 'text-primary-fg' : undefined} /> : null}
+                  {topic ? <TopicEmblem topic={topic} size={13} plate={false} className={on ? 'text-canvas' : undefined} /> : null}
                   {t.label}
                 </button>
               )

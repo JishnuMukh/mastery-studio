@@ -6,16 +6,25 @@ import { CodeView } from '@/components/shared/CodeView'
 import { DifficultyMark } from '@/components/shared/DifficultyMark'
 import { TopicEmblem } from '@/components/shared/TopicEmblem'
 import { Button } from '@/components/ui/Button'
+import { useToast } from '@/components/ui/Toast'
+import { useRewards } from '@/features/rewards/RewardsProvider'
 import { cn } from '@/lib/cn'
 import type { Challenge } from '@/types/deck'
 import type { SelfGrade } from '@/types/progress'
 import { ChallengeStatusIcon, statusLabel } from './ChallengeStatusIcon'
 import { ScratchEditor } from './ScratchEditor'
 
+/** The same for every grade, so there is nothing to gain from flattering yourself. */
+const LAB_INK = 40
+/** Characters of your own work before a grade counts. */
+const REAL_ATTEMPT = 40
+
 type PanelTab = 'scratch' | 'expected' | 'solution'
 
 export function ChallengeWorkspace({ challenge, onBack }: { challenge: Challenge; onBack: () => void }) {
-  const { topicById, challengeProgress, updateChallenge } = useStudy()
+  const { deck, topicById, challengeProgress, updateChallenge } = useStudy()
+  const { state: rewards, record } = useRewards()
+  const notify = useToast()
   const topic = topicById(challenge.topicId)
   const progress = challengeProgress(challenge.id)
   const [tab, setTab] = useState<PanelTab>('scratch')
@@ -30,8 +39,15 @@ export function ChallengeWorkspace({ challenge, onBack }: { challenge: Challenge
     ] as ({ id: PanelTab; label: string } | null)[]
   ).filter((t): t is { id: PanelTab; label: string } => t !== null)
 
+  const key = `lab:${deck.id}:${challenge.id}`
+  const paid = rewards.claimed.includes(key)
+  const attempted = draft !== challenge.starter && draft.trim().length - challenge.starter.trim().length >= REAL_ATTEMPT
+
   function grade(g: SelfGrade) {
     updateChallenge(challenge.id, { status: g })
+    if (paid || !attempted) return
+    record({ type: 'lab', key, ink: LAB_INK }, topic?.accent ?? 'ochre')
+    notify(`Attempt graded: +${LAB_INK} ink`, 'reward')
   }
 
   return (
@@ -83,7 +99,7 @@ export function ChallengeWorkspace({ challenge, onBack }: { challenge: Challenge
               {statusLabel[progress.status]}
             </span>
           </div>
-          <p className="mt-1 text-[13px] text-ink-muted">Compare your work with the expected result, then be honest. Grades steer what comes back for review.</p>
+          <p className="mt-1 text-[13px] text-ink-muted">Compare your work with the expected result, then be honest. {paid ? 'You have earned the ink for this one.' : `Your first graded attempt earns ${LAB_INK} ink, whichever grade you give${attempted ? '' : '. Write your own answer first'}.`}</p>
           <div className="mt-3 grid grid-cols-3 gap-2" role="group" aria-label="Self grade">
             {(
               [

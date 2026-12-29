@@ -1,4 +1,4 @@
-import { Check, X } from 'lucide-react'
+import { Check, EyeOff, Undo2, X } from 'lucide-react'
 import { motion } from 'motion/react'
 import { useRef, type KeyboardEvent } from 'react'
 import { cn } from '@/lib/cn'
@@ -18,7 +18,7 @@ function stateFor(i: number, q: Question, r: QuestionResponse): OptionState {
 const rowTone: Record<OptionState, string> = {
   idle: 'border-line bg-surface hover:border-line-strong hover:bg-surface-raised',
   selected: 'border-ink bg-surface-raised shadow-[0_0_0_1px_var(--ink)]',
-  correct: 'border-success-line bg-success-soft shadow-[0_0_0_1px_var(--success-line)]',
+  correct: 'border-success-line bg-surface shadow-[0_0_0_1px_var(--success-line)]',
   missed: 'border-success-line border-dashed bg-surface',
   incorrect: 'border-danger-line bg-danger-soft shadow-[0_0_0_1px_var(--danger-line)]',
   muted: 'border-line bg-surface opacity-55',
@@ -26,10 +26,10 @@ const rowTone: Record<OptionState, string> = {
 
 const capTone: Record<OptionState, string> = {
   idle: 'border-line-strong text-ink-muted group-hover:border-ink-faint group-hover:text-ink',
-  selected: 'border-ink bg-ink text-primary-fg',
-  correct: 'border-success bg-success text-primary-fg dark:text-[var(--canvas)]',
+  selected: 'border-ink bg-ink text-canvas',
+  correct: 'border-success bg-success text-white dark:text-canvas',
   missed: 'border-success-line text-success',
-  incorrect: 'border-danger bg-danger text-primary-fg dark:text-[var(--canvas)]',
+  incorrect: 'border-danger bg-danger text-white dark:text-canvas',
   muted: 'border-line text-ink-faint',
 }
 
@@ -37,11 +37,13 @@ interface AnswerOptionsProps {
   question: Question
   response: QuestionResponse
   onSelect: (i: OptionIndex) => void
+  /** Cross an option out (or bring it back) while thinking. */
+  onStrike: (i: OptionIndex) => void
   labelledBy: string
 }
 
 /** Answer rows (2–6) with radio semantics; Up/Down move focus, number keys choose globally. */
-export function AnswerOptions({ question, response, onSelect, labelledBy }: AnswerOptionsProps) {
+export function AnswerOptions({ question, response, onSelect, onStrike, labelledBy }: AnswerOptionsProps) {
   const refs = useRef<(HTMLButtonElement | null)[]>([])
   const locked = response.checked
   const focusIndex = response.selected ?? 0
@@ -60,9 +62,10 @@ export function AnswerOptions({ question, response, onSelect, labelledBy }: Answ
       {question.options.map((text, i) => {
         const state = stateFor(i, question, response)
         const selected = response.selected === i
+        const struck = !locked && (response.struck?.includes(i) ?? false)
         return (
+          <div key={`${question.id}-${i}`} className="group/row relative">
           <motion.button
-            key={`${question.id}-${i}`}
             ref={(el) => {
               refs.current[i] = el
             }}
@@ -71,17 +74,20 @@ export function AnswerOptions({ question, response, onSelect, labelledBy }: Answ
             data-answer-option
             aria-checked={selected}
             aria-keyshortcuts={String(i + 1)}
+            aria-description={struck ? 'Crossed out' : undefined}
             tabIndex={i === focusIndex ? 0 : -1}
             onClick={() => !locked && onSelect(i as OptionIndex)}
             whileTap={locked ? undefined : { scale: 0.992 }}
             initial={{ opacity: 0, y: 4 }}
             animate={{ opacity: 1, y: 0, transition: { delay: 0.03 * i, duration: 0.2 } }}
             className={cn(
-              'group flex min-h-14 w-full items-center gap-3.5 rounded-[10px] border px-3.5 py-3 text-left transition-[border-color,background-color,box-shadow,opacity] duration-150 sm:px-4',
+              'group relative isolate flex min-h-14 w-full items-center gap-3.5 overflow-hidden rounded-[10px] border px-3.5 py-3 text-left transition-[border-color,background-color,box-shadow,opacity] duration-150 sm:px-4',
               rowTone[state],
-              locked && 'cursor-default',
+              locked ? 'cursor-default' : 'pr-14 sm:pr-14',
+              struck && 'border-dashed bg-transparent',
             )}
           >
+            {state === 'correct' ? <span className="ink-bloom absolute inset-0 -z-10 bg-success-soft" aria-hidden /> : null}
             <motion.span
               key={state}
               initial={state === 'selected' || state === 'correct' || state === 'incorrect' ? { scale: 0.7 } : false}
@@ -92,10 +98,24 @@ export function AnswerOptions({ question, response, onSelect, labelledBy }: Answ
             >
               {state === 'correct' || state === 'missed' ? <Check className="size-4" /> : state === 'incorrect' ? <X className="size-4" /> : i + 1}
             </motion.span>
-            <span className="min-w-0 flex-1 text-[15px] leading-snug text-ink sm:text-base">{typeset(text)}</span>
+            <span className={cn('min-w-0 flex-1 text-[15px] leading-snug text-ink sm:text-base', struck && 'text-ink-muted line-through decoration-ink-faint')}>{typeset(text)}</span>
             {state === 'missed' ? <span className="shrink-0 text-xs font-medium text-success">Correct answer</span> : null}
             {state === 'incorrect' ? <span className="shrink-0 text-xs font-medium text-danger">Your answer</span> : null}
           </motion.button>
+          {locked ? null : (
+            <button
+              type="button"
+              tabIndex={-1}
+              aria-label={struck ? `Bring back option ${i + 1}` : `Cross out option ${i + 1}`}
+              aria-keyshortcuts={`Shift+${i + 1}`}
+              title={struck ? `Bring back (Shift ${i + 1})` : `Cross out (Shift ${i + 1})`}
+              onClick={() => onStrike(i)}
+              className="absolute top-1/2 right-2 grid size-10 -translate-y-1/2 place-items-center rounded-md text-ink-faint transition-[opacity,color] group-hover/row:opacity-100 hover:text-ink focus-visible:opacity-100 pointer-fine:opacity-0"
+            >
+              {struck ? <Undo2 className="size-4" aria-hidden /> : <EyeOff className="size-4" aria-hidden />}
+            </button>
+          )}
+          </div>
         )
       })}
     </div>

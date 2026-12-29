@@ -17,7 +17,7 @@ export function Tip({ label, side = 'bottom', children }: TipProps) {
         <RT.Content
           side={side}
           sideOffset={6}
-          className="anim-pop z-50 flex items-center gap-2 rounded-md bg-primary px-2 py-1 text-xs font-medium text-primary-fg shadow-pop"
+          className="anim-pop z-50 flex items-center gap-2 rounded-md bg-ink px-2 py-1 text-xs font-medium text-canvas shadow-pop"
         >
           {label}
         </RT.Content>

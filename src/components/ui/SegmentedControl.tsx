@@ -34,7 +34,7 @@ export function SegmentedControl<T extends string>({ options, value, onChange, l
     if (!delta) return
     event.preventDefault()
     const current = options.findIndex((o) => o.value === value)
-    const next = (current + delta + options.length) % options.length
+    const next = current < 0 ? 0 : (current + delta + options.length) % options.length
     const option = options[next]
     if (!option) return
     onChange(option.value)
@@ -62,7 +62,8 @@ export function SegmentedControl<T extends string>({ options, value, onChange, l
             aria-checked={selected}
             aria-label={option.ariaLabel}
             title={option.title}
-            tabIndex={selected ? 0 : -1}
+            // With nothing selected the first option keeps the group reachable by Tab.
+            tabIndex={selected || (i === 0 && !options.some((o) => o.value === value)) ? 0 : -1}
             onClick={() => onChange(option.value)}
             className={cn(
               'relative inline-flex min-w-0 items-center justify-center gap-1.5 rounded-md font-medium whitespace-nowrap transition-colors duration-150',

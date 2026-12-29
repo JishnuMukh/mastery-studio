@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/Button'
 import { SegmentedControl } from '@/components/ui/SegmentedControl'
 import { cn } from '@/lib/cn'
 import type { TrapSeverity } from '@/types/deck'
+import { Nemeses } from './components/Nemeses'
 import { TrapEntry } from './components/TrapEntry'
 
 type Show = 'all' | 'review' | 'saved'
@@ -54,6 +55,7 @@ export function TrapSheetView() {
     return (
       <div className="flex flex-1 flex-col">
         <h1 className="sr-only">Trap Sheet</h1>
+        <Nemeses className="mx-auto w-full max-w-[58rem] px-4 pt-7 lg:px-10" />
         <EmptyState
           className="py-24"
           icon={<ShieldAlert />}
@@ -94,6 +96,8 @@ export function TrapSheetView() {
         </div>
       </header>
 
+      <Nemeses className="mt-7" />
+
       <div className="sticky top-14 z-10 -mx-4 mt-6 space-y-2.5 border-b border-line bg-canvas px-4 py-3 lg:-mx-10 lg:px-10">
         <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter by topic">
           {[{ id: 'all', label: 'All topics' }, ...deck.topics.map((t) => ({ id: t.id, label: t.shortName }))].map((t) => {
@@ -107,10 +111,10 @@ export function TrapSheetView() {
                 onClick={() => update({ topic: t.id === 'all' ? null : t.id })}
                 className={cn(
                   'inline-flex h-7 items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium transition-colors',
-                  on ? 'border-ink bg-ink text-primary-fg' : 'border-line text-ink-muted hover:border-line-strong hover:text-ink',
+                  on ? 'border-ink bg-ink text-canvas' : 'border-line text-ink-muted hover:border-line-strong hover:text-ink',
                 )}
               >
-                {tp ? <TopicEmblem topic={tp} size={13} plate={false} className={on ? 'text-primary-fg' : undefined} /> : null}
+                {tp ? <TopicEmblem topic={tp} size={13} plate={false} className={on ? 'text-canvas' : undefined} /> : null}
                 {t.label}
               </button>
             )

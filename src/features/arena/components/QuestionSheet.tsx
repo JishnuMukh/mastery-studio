@@ -12,7 +12,7 @@ import { FeedbackPanel } from './FeedbackPanel'
 /** The exam paper: topic, numbered prompt, context, options and feedback. */
 export function QuestionSheet() {
   const { topicById, state } = useStudy()
-  const { session, current, response, select, toggleExplanation } = useArena()
+  const { session, current, response, select, strike, toggleExplanation } = useArena()
   if (!current) return null
   const topic = topicById(current.topicId)
   const promptId = `prompt-${current.id}`
@@ -60,7 +60,7 @@ export function QuestionSheet() {
         </div>
 
         <div className="mt-7 sm:mt-8 sm:pl-[4.75rem]">
-          <AnswerOptions question={current} response={response} onSelect={select} labelledBy={promptId} />
+          <AnswerOptions question={current} response={response} onSelect={select} onStrike={strike} labelledBy={promptId} />
           {state.mode === 'exam' && response.selected !== null ? (
             <p className="mt-3 text-[13px] text-ink-muted">Answer recorded. You will see results when you finish the exam.</p>
           ) : null}

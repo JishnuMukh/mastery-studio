@@ -10,7 +10,9 @@ export const router = createBrowserRouter([
     errorElement: <RouteError />,
     hydrateFallbackElement: null,
     children: [
-      { index: true, element: <Navigate to="/arena" replace /> },
+      { index: true, element: <Navigate to="/today" replace /> },
+      { path: 'today', lazy: async () => ({ Component: (await import('@/features/today/TodayView')).TodayView }) },
+      { path: 'collection', lazy: async () => ({ Component: (await import('@/features/rewards/CollectionView')).CollectionView }) },
       { path: 'arena', lazy: async () => ({ Component: (await import('@/features/arena/ArenaView')).ArenaView }) },
       { path: 'challenges', lazy: async () => ({ Component: (await import('@/features/challenge-lab/ChallengeLabView')).ChallengeLabView }) },
       { path: 'mastery', lazy: async () => ({ Component: (await import('@/features/mastery/MasteryView')).MasteryView }) },

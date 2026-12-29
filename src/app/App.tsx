@@ -6,6 +6,7 @@ import { TooltipProvider } from '@/components/ui/Tooltip'
 import { ArenaSessionProvider } from '@/features/arena/model/ArenaSessionProvider'
 import { BackupProvider } from '@/features/backups/BackupProvider'
 import { DeckEditorProvider } from '@/features/decks/DeckEditorProvider'
+import { RewardsProvider, RewardsReady } from '@/features/rewards/RewardsProvider'
 import { DeckGate, StudyProvider } from './providers/StudyProvider'
 import { ThemeProvider } from './providers/ThemeProvider'
 import { Welcome } from './routes/Welcome'
@@ -22,17 +23,21 @@ export function App() {
         <ToastProvider>
           <TooltipProvider delayDuration={400} skipDelayDuration={200}>
             <StudyProvider>
-              <BackupProvider>
-                <DeckEditorProvider>
-                  <DeckGate fallback={<Welcome />}>
-                    <ArenaSessionProvider>
-                      <CommandPaletteProvider>
-                        <RouterProvider router={router} />
-                      </CommandPaletteProvider>
-                    </ArenaSessionProvider>
-                  </DeckGate>
-                </DeckEditorProvider>
-              </BackupProvider>
+              <RewardsProvider>
+                <BackupProvider>
+                  <DeckEditorProvider>
+                    <DeckGate fallback={<Welcome />}>
+                      <RewardsReady>
+                      <ArenaSessionProvider>
+                        <CommandPaletteProvider>
+                          <RouterProvider router={router} />
+                        </CommandPaletteProvider>
+                      </ArenaSessionProvider>
+                      </RewardsReady>
+                    </DeckGate>
+                  </DeckEditorProvider>
+                </BackupProvider>
+              </RewardsProvider>
             </StudyProvider>
           </TooltipProvider>
         </ToastProvider>

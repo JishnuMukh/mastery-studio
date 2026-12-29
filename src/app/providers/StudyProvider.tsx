@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from 'react'
-import { getStorage, type StorageBackend } from '@/lib/storage/db'
+import { getStorage, readVersionA, type StorageBackend } from '@/lib/storage/db'
 import type { Deck, StudyMode, Topic, TopicFilter } from '@/types/deck'
 import type { Attempt } from '@/types/progress'
 import {
@@ -14,11 +14,15 @@ import {
 } from './studyState'
 
 const STUDY_KEY = 'study'
+export const REWARDS_KEY = 'rewards'
+const FROM_A_KEY = 'copied-from-a'
 
 export interface RestoreData {
   decks: Deck[]
   attempts: Attempt[]
   library: LibraryState
+  /** Reward data as stored; `RewardsProvider` validates it. Missing in version A backups. */
+  rewards?: unknown
 }
 
 interface LibraryContextValue {
@@ -30,6 +34,10 @@ interface LibraryContextValue {
   deck: Deck | null
   library: LibraryState
   attempts: Attempt[]
+  /** Reward data found in storage or a backup. `epoch` changes each time it is replaced. */
+  storedRewards: { value: unknown; epoch: number }
+  /** What was copied over from version A on this visit, if anything. */
+  copiedFromA: { decks: number; attempts: number } | null
   setDeck: (deckId: string) => void
   /** Saves (creates or replaces) a deck. `select` opens it afterwards. */
   saveDeck: (deck: Deck, options?: { select?: boolean }) => Promise<void>
@@ -69,6 +77,8 @@ export function StudyProvider({ children }: { children: ReactNode }) {
   const [attempts, setAttempts] = useState<Attempt[]>([])
   const [status, setStatus] = useState<'loading' | 'ready'>('loading')
   const [persistent, setPersistent] = useState(true)
+  const [storedRewards, setStoredRewards] = useState<{ value: unknown; epoch: number }>({ value: null, epoch: 0 })
+  const [copiedFromA, setCopiedFromA] = useState<{ decks: number; attempts: number } | null>(null)
   const storage = useRef<StorageBackend | null>(null)
 
   // Load everything once.
@@ -76,13 +86,24 @@ export function StudyProvider({ children }: { children: ReactNode }) {
     let cancelled = false
     void (async () => {
       const store = await getStorage()
-      const data = await store.loadAll().catch(() => ({ decks: [], attempts: [], kv: {} as Record<string, unknown> }))
+      let data = await store.loadAll().catch(() => ({ decks: [] as Deck[], attempts: [] as Attempt[], kv: {} as Record<string, unknown> }))
+      // First visit to version B: start from a copy of version A's decks and progress.
+      if (!data.decks.length && !data.kv[FROM_A_KEY]) {
+        const old = await readVersionA()
+        if (cancelled) return
+        if (old) {
+          const kv = { [STUDY_KEY]: old.kv[STUDY_KEY], [FROM_A_KEY]: true }
+          data = { decks: old.decks, attempts: await store.replaceAll({ decks: old.decks, attempts: old.attempts, kv }), kv }
+          setCopiedFromA({ decks: old.decks.length, attempts: old.attempts.length })
+        }
+      }
       if (cancelled) return
       storage.current = store
       setPersistent(store.persistent)
       setDecks([...data.decks].sort(byCreated))
       setAttempts(data.attempts)
       dispatch({ type: 'hydrate', state: readLibraryState(data.kv[STUDY_KEY]) })
+      setStoredRewards({ value: data.kv[REWARDS_KEY], epoch: 1 })
       setStatus('ready')
     })()
     return () => {
@@ -145,15 +166,16 @@ export function StudyProvider({ children }: { children: ReactNode }) {
 
   const restore = useCallback(async (data: RestoreData) => {
     const store = storage.current
-    const saved = store ? await store.replaceAll({ decks: data.decks, attempts: data.attempts, kv: { [STUDY_KEY]: data.library } }) : data.attempts
+    const saved = store ? await store.replaceAll({ decks: data.decks, attempts: data.attempts, kv: { [STUDY_KEY]: data.library, [REWARDS_KEY]: data.rewards ?? null, [FROM_A_KEY]: true } }) : data.attempts
     setDecks([...data.decks].sort(byCreated))
     setAttempts(saved)
     dispatch({ type: 'hydrate', state: data.library })
+    setStoredRewards((prev) => ({ value: data.rewards, epoch: prev.epoch + 1 }))
   }, [])
 
   const libraryValue = useMemo<LibraryContextValue>(
-    () => ({ status, persistent, decks, deck, library, attempts, setDeck, saveDeck, deleteDeck, recordAttempts, restore }),
-    [status, persistent, decks, deck, library, attempts, setDeck, saveDeck, deleteDeck, recordAttempts, restore],
+    () => ({ status, persistent, decks, deck, library, attempts, storedRewards, copiedFromA, setDeck, saveDeck, deleteDeck, recordAttempts, restore }),
+    [status, persistent, decks, deck, library, attempts, storedRewards, copiedFromA, setDeck, saveDeck, deleteDeck, recordAttempts, restore],
   )
 
   const studyValue = useMemo<StudyContextValue | null>(() => {

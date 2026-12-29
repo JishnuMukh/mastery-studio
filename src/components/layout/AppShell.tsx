@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useLocation, useOutlet } from 'react-router'
 import { CommandPalette } from '@/components/command/CommandPalette'
+import { InkFlight } from '@/features/rewards/components/InkFlight'
 import { MobileNav } from './MobileNav'
 import { Sidebar } from './Sidebar'
 import { TopBar } from './TopBar'
@@ -35,6 +36,7 @@ export function AppShell() {
       </div>
       <MobileNav />
       <CommandPalette />
+      <InkFlight />
     </div>
   )
 }

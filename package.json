@@ -1,14 +1,15 @@
 {
   "name": "mastery-studio",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
     "typecheck": "tsc -b --noEmit",
     "preview": "vite preview",
-    "deploy:pages": "bash scripts/deploy-pages.sh"
+    "deploy:pages": "bash scripts/deploy-pages.sh",
+    "test": "bash scripts/test.sh"
   },
   "dependencies": {
     "@fontsource-variable/instrument-sans": "^5.3.1",

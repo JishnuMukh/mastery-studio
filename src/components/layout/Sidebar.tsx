@@ -37,7 +37,7 @@ export function Sidebar() {
                 >
                   {({ isActive }) => (
                     <>
-                      {isActive ? <span className="absolute top-2 bottom-2 -left-3 w-[3px] rounded-r-full bg-ink" aria-hidden /> : null}
+                      {isActive ? <span className="absolute top-2 bottom-2 -left-3 w-[3px] rounded-r-full bg-pigment" aria-hidden /> : null}
                       <item.icon className={cn('shrink-0', i === 0 ? 'size-[18px]' : 'size-4')} aria-hidden />
                       <span className="flex-1 truncate">{item.label}</span>
                       {meta[item.to] ? <span className="text-xs font-normal text-ink-faint tabular">{meta[item.to]}</span> : null}

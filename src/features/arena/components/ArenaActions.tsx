@@ -3,19 +3,55 @@ import { useStudy } from '@/app/providers/StudyProvider'
 import { Button } from '@/components/ui/Button'
 import { Kbd } from '@/components/ui/Kbd'
 import { cn } from '@/lib/cn'
+import type { Confidence } from '@/types/progress'
 import { useArena } from '../model/ArenaSessionProvider'
+import { CHIPS, STRIKES } from '../model/session'
+
+/** Wager: naming your confidence is what checks the answer. */
+function Stakes({ compact }: { compact?: boolean }) {
+  const { response, check } = useArena()
+  return (
+    <div role="group" aria-label="How sure are you?" className={cn('flex gap-2', compact && 'flex-1')}>
+      {([1, 2, 3] as Confidence[]).map((c) => {
+        const { label, key, right, wrong } = CHIPS[c]
+        return (
+          <button
+            key={c}
+            type="button"
+            data-arena-primary
+            disabled={response.selected === null}
+            aria-keyshortcuts={key}
+            onClick={() => check(c)}
+            className={cn(
+              'flex h-12 flex-col items-center justify-center rounded-md border border-pigment-line bg-pigment-soft px-3 leading-tight transition-[border-color,background-color,transform] hover:border-pigment active:scale-[0.98] disabled:opacity-45',
+              compact ? 'flex-1' : 'min-w-28',
+            )}
+          >
+            <span className="text-[13px] font-semibold text-ink">{label}</span>
+            <span className="text-[12px] text-ink-muted tabular">
+              +{right}
+              {wrong ? ` or −${-wrong}` : ' or 0'}
+            </span>
+          </button>
+        )
+      })}
+    </div>
+  )
+}
 
 /** Previous / primary action / jump controls. `layout="bar"` is the phone variant. */
 export function ArenaActions({ layout = 'inline', className }: { layout?: 'inline' | 'bar'; className?: string }) {
   const { state } = useStudy()
-  const { session, response, current, check, next, prev, jumpToFirst } = useArena()
+  const { session, response, current, check, next, prev, jumpToFirst, misses } = useArena()
   const fiveAdvances = (current?.options.length ?? 4) < 5
-  const last = session.index === session.questionIds.length - 1
+  const knockedOut = session.mode === 'gauntlet' && misses >= STRIKES
+  const last = knockedOut || session.index === session.questionIds.length - 1
   const exam = state.mode === 'exam'
   const needsCheck = !exam && !response.checked
 
-  const primaryLabel = needsCheck ? 'Check answer' : last ? (exam ? 'Finish exam' : 'Finish session') : 'Next question'
-  const primary = needsCheck ? check : next
+  const primaryLabel = needsCheck ? 'Check answer' : last ? (exam ? 'Finish exam' : knockedOut ? 'See your score' : 'Finish') : 'Next question'
+  const primary = needsCheck ? () => check() : next
+  const staking = needsCheck && session.mode === 'wager'
   const primaryDisabled = needsCheck && response.selected === null
 
   if (layout === 'bar') {
@@ -24,13 +60,19 @@ export function ArenaActions({ layout = 'inline', className }: { layout?: 'inlin
         <Button size="icon" aria-label="Previous question" onClick={prev} disabled={session.index === 0}>
           <ChevronLeft aria-hidden />
         </Button>
-        <Button size="icon" aria-label="Jump to question 1" onClick={jumpToFirst} disabled={session.index === 0}>
-          <SkipBack aria-hidden />
-        </Button>
-        <Button data-arena-primary variant="primary" size="lg" className="flex-1" onClick={primary} disabled={primaryDisabled}>
-          {primaryLabel}
-          {needsCheck ? null : <ChevronRight aria-hidden />}
-        </Button>
+        {staking ? null : (
+          <Button size="icon" aria-label="Jump to question 1" onClick={jumpToFirst} disabled={session.index === 0}>
+            <SkipBack aria-hidden />
+          </Button>
+        )}
+        {staking ? (
+          <Stakes compact />
+        ) : (
+          <Button data-arena-primary variant="primary" size="lg" className="flex-1" onClick={primary} disabled={primaryDisabled}>
+            {primaryLabel}
+            {needsCheck ? null : <ChevronRight aria-hidden />}
+          </Button>
+        )}
       </div>
     )
   }
@@ -46,11 +88,13 @@ export function ArenaActions({ layout = 'inline', className }: { layout?: 'inlin
         Jump to Q1
       </Button>
       <div className="flex-1" />
-      {needsCheck && response.selected === null ? <span className="mr-2 text-[13px] text-ink-faint">Choose an answer with 1–{current?.options.length ?? 4}</span> : null}
+      {needsCheck && response.selected === null ? <span className="mr-2 text-[13px] text-ink-faint">{staking ? 'Pick an answer, then say how sure you are' : <>Choose an answer with 1–{current?.options.length ?? 4}</>}</span> : null}
+      {staking ? <Stakes /> : (
       <Button data-arena-primary variant="primary" size="lg" onClick={primary} disabled={primaryDisabled} aria-keyshortcuts={needsCheck ? 'Enter' : fiveAdvances ? '5 ArrowRight' : 'ArrowRight'}>
         {primaryLabel}
         <Kbd className="border-transparent bg-[color-mix(in_oklch,var(--primary-fg)_16%,transparent)] text-primary-fg">{needsCheck ? '↵' : fiveAdvances ? '5' : '→'}</Kbd>
       </Button>
+      )}
     </div>
   )
 }

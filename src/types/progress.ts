@@ -5,6 +5,8 @@ import type { StudyMode } from './deck'
 export type ChallengeStatus = 'not-started' | 'in-progress' | 'needs-work' | 'partial' | 'solid'
 export type SelfGrade = 'needs-work' | 'partial' | 'solid'
 
+export type Confidence = 1 | 2 | 3
+
 /** One checked answer. Mastery Radar is computed from these. */
 export interface Attempt {
   id?: number
@@ -18,6 +20,8 @@ export interface Attempt {
   at: number
   sessionId: string
   mode: StudyMode
+  /** How sure the learner said they were (Wager only): 1 guess, 2 fairly sure, 3 certain. */
+  confidence?: Confidence
 }
 
 export interface TopicMastery {
@@ -43,9 +47,6 @@ export interface MasterySnapshot {
   answered: number
   targetAccuracy: number
   targetPaceSec: number
-  streakDays: number
-  /** Whether the streak includes today (false: it ended yesterday). */
-  studiedToday: boolean
   topics: TopicMastery[]
   /** Topics in the deck with no answers yet. */
   untouchedTopicIds: string[]

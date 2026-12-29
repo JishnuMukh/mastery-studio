@@ -1,4 +1,4 @@
-import type { StudyMode, TopicFilter } from '@/types/deck'
+import { isStudyMode, type StudyMode, type TopicFilter } from '@/types/deck'
 import type { ChallengeStatus } from '@/types/progress'
 
 /**
@@ -48,7 +48,7 @@ const toggle = (list: string[], id: string) => (list.includes(id) ? list.filter(
 
 export const emptyChallenge: ChallengeProgress = { status: 'not-started', hintsShown: 0, solutionShown: false }
 export const emptyProgress: DeckProgress = { bookmarkedQuestions: [], reviewedTraps: [], bookmarkedTraps: [], challenges: {} }
-export const initialLibrary: LibraryState = { deckId: null, topicId: 'all', mode: 'practice', progress: {} }
+export const initialLibrary: LibraryState = { deckId: null, topicId: 'all', mode: 'daily', progress: {} }
 
 function withProgress(state: LibraryState, update: (p: DeckProgress) => DeckProgress): LibraryState {
   if (!state.deckId) return state
@@ -120,7 +120,7 @@ export function readLibraryState(v: unknown): LibraryState {
   return {
     deckId: typeof v.deckId === 'string' ? v.deckId : null,
     topicId: typeof v.topicId === 'string' ? v.topicId : 'all',
-    mode: v.mode === 'exam' || v.mode === 'review' ? v.mode : 'practice',
+    mode: isStudyMode(v.mode) ? v.mode : 'practice',
     progress,
   }
 }

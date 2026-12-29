@@ -9,6 +9,12 @@ import { useMastery } from './model/useMastery'
 import { cn } from '@/lib/cn'
 import { formatMinutes, formatPercent } from '@/lib/format'
 import type { MasterySnapshot, TopicMastery } from '@/types/progress'
+import { STREAK_MIN } from '@/features/rewards/model/streak'
+import { streakOf } from '@/features/rewards/model/state'
+import { useRewards } from '@/features/rewards/RewardsProvider'
+import { useArena } from '@/features/arena/model/ArenaSessionProvider'
+import { Calibration } from './components/Calibration'
+import { MemoryPanel } from './components/MemoryPanel'
 import { RadarChart } from './components/RadarChart'
 import { RecentSessions } from './components/RecentSessions'
 import { TimeSplit } from './components/TimeSplit'
@@ -28,13 +34,15 @@ function Panel({ title, description, children, className }: { title: string; des
 }
 
 export function MasteryView() {
-  const { deck, setTopic, setMode, topicById } = useStudy()
+  const { deck, topicById } = useStudy()
+  const { start } = useArena()
+  const { state: rewards } = useRewards()
+  const { streak, studiedToday } = streakOf(rewards, Date.now())
   const navigate = useNavigate()
   const snapshot = useMastery()
 
   const practise = (topicId: string) => {
-    setTopic(topicId)
-    setMode('practice')
+    start({ mode: 'practice', topicId })
     navigate(`/arena?topic=${topicId}`)
   }
 
@@ -102,8 +110,8 @@ export function MasteryView() {
               ['Study time', formatMinutes(minutes), `${snapshot.recent.length} study ${snapshot.recent.length === 1 ? 'day' : 'days'}`],
               [
                 'Streak',
-                `${snapshot.streakDays} ${snapshot.streakDays === 1 ? 'day' : 'days'}`,
-                snapshot.studiedToday ? 'studied today' : snapshot.streakDays ? 'study today to extend it' : 'answer a question to start',
+                `${streak} ${streak === 1 ? 'day' : 'days'}`,
+                studiedToday ? 'studied today' : streak ? 'study today to extend it' : `answer ${STREAK_MIN} to start`,
               ],
             ].map(([k, v, sub]) => (
               <div key={k}>
@@ -122,6 +130,15 @@ export function MasteryView() {
           )}
         </div>
       </section>
+
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+        <Panel title="Memory" description="What has stuck, and what comes back over the next week">
+          <MemoryPanel />
+        </Panel>
+        <Panel title="Calibration" description="How sure you said you were in Wager, against how often you were right">
+          <Calibration />
+        </Panel>
+      </div>
 
       <section aria-labelledby="by-topic-heading" className="space-y-3">
         <div className="flex items-baseline justify-between">

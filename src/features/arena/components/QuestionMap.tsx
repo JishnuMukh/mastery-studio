@@ -19,6 +19,7 @@ export function QuestionMap() {
   const optionCount = current?.options.length ?? 4
   const summary = summarize(session, questionMap, Date.now())
   const done = session.completedAt !== null
+  const wager = session.mode === 'wager'
 
   return (
     <div className="space-y-7">
@@ -27,7 +28,7 @@ export function QuestionMap() {
           Questions
         </h2>
         <ol className="mt-2.5 grid grid-cols-5 gap-1.5">
-          {session.questionIds.map((id, i) => {
+          {session.questionIds.slice(0, 60).map((id, i) => {
             const mark = markFor(responseFor(session, id), questionMap.get(id))
             const current = i === session.index && !done
             const bookmarked = state.bookmarkedQuestions.includes(id)
@@ -51,6 +52,7 @@ export function QuestionMap() {
             )
           })}
         </ol>
+        {session.questionIds.length > 60 ? <p className="mt-2 text-xs text-ink-muted">and {session.questionIds.length - 60} more</p> : null}
       </section>
 
       <section aria-label="Live score" className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-line bg-line">
@@ -73,7 +75,8 @@ export function QuestionMap() {
           {(
             [
               [['1', String(optionCount)], 'Choose answer'],
-              [['↵'], 'Check answer'],
+              ...(wager ? [[['G', 'F', 'C'], 'Guess, fairly, certain']] : session.mode === 'exam' ? [] : [[['↵'], 'Check answer']]),
+              [['⇧ 1'], 'Cross out'],
               [optionCount < 5 ? ['5', '→'] : ['→'], 'Next question'],
               [['←'], 'Previous'],
               [['B'], 'Bookmark'],
@@ -86,7 +89,7 @@ export function QuestionMap() {
               <dd className="flex items-center gap-1">
                 {keys.map((k, i) => (
                   <span key={k} className="flex items-center gap-1">
-                    {i > 0 ? <span className="text-ink-faint">{keys[0] === '1' ? '–' : 'or'}</span> : null}
+                    {i > 0 ? <span className="text-ink-faint">{keys[0] === '1' ? '–' : wager ? '' : 'or'}</span> : null}
                     <Kbd>{k}</Kbd>
                   </span>
                 ))}
