@@ -8,7 +8,7 @@
     "build": "tsc -b && vite build",
     "typecheck": "tsc -b --noEmit",
     "preview": "vite preview",
-    "deploy:pages": "bash scripts/deploy-pages.sh",
+    "deploy:b": "bash scripts/deploy-b.sh",
     "test": "bash scripts/test.sh"
   },
   "dependencies": {

@@ -9,6 +9,12 @@ WORKTREE="$(mktemp -d)"
 GIT=(git -C "$ROOT" -c credential.helper= -c 'credential.helper=!gh auth git-credential')
 
 cd "$ROOT"
+# This publishes to the site root, which is version A. From any other branch it
+# would replace A with something else; version B has its own scripts/deploy-b.sh.
+if [ "$(git branch --show-current)" != "main" ]; then
+  echo "Version A is deployed from main. For version B run: npm run deploy:b" >&2
+  exit 1
+fi
 PAGES_BASE="/${REPO_NAME}/" npm run build
 cp dist/index.html dist/404.html   # SPA fallback so deep links like /arena load the app
 touch dist/.nojekyll
@@ -21,7 +27,7 @@ else
 fi
 trap 'git worktree remove --force "$WORKTREE" >/dev/null 2>&1 || true' EXIT
 
-git -C "$WORKTREE" rm -rfq --ignore-unmatch . >/dev/null
+git -C "$WORKTREE" rm -rfq --ignore-unmatch . ':!b' >/dev/null   # b/ belongs to version B
 cp -R dist/. "$WORKTREE"/
 git -C "$WORKTREE" add -A
 if git -C "$WORKTREE" diff --cached --quiet; then
