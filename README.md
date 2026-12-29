@@ -52,7 +52,8 @@ npm run deploy:b       # publish version B to /b/, leaving version A alone
 The rules live in `src/features/rewards/model` as plain functions with tests.
 
 - **Ink** is the score. Fixing a past mistake (20) and remembering after a gap
-  (15) pay more than a new answer (10). Answering the same question again the
+  (15) pay more than a new answer (10), and harder
+  questions add a little (2 for intermediate, 5 for advanced). Answering the same question again the
   same day pays 2, so there is nothing to farm.
 - **Runs** multiply ink: ×1.2 at 3 in a row, ×1.5 at 6, ×2 at 10. A miss drops
   one step, so one slip doesn't undo a long run.
