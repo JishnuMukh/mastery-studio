@@ -59,8 +59,9 @@ The rules live in `src/features/rewards/model` as plain functions with tests.
 - **Streaks** need 5 questions a day. Every seventh day earns a rest day (two
   at most) that covers a day you miss.
 - **Seals** are 36 engraved designs earned for the daily goal, all three quests,
-  a new level, or a seventh day in a row. Which one you get is a surprise; the
-  odds are shown, there are no duplicates, and nothing can be bought or lost.
+  a new level, or a seventh day in a row. Which one you get is a surprise,
+  at least one in ten is rare or gilt, there are no duplicates, and nothing can
+  be bought or lost.
 - **Levels** unlock ink colours that recolour the app.
 - Rewards never feed the Mastery Radar. That only reflects your answers.
 

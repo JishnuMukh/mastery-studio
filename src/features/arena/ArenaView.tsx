@@ -61,7 +61,8 @@ export function ArenaView() {
     if (lastPlace.current === place) return
     lastPlace.current = place
     const top = strip.current ? strip.current.getBoundingClientRect().top + window.scrollY - 56 : 0
-    if (window.scrollY > top) window.scrollTo(0, Math.max(top, 0))
+    // Always called, so a smooth scroll still running for the last answer stops here.
+    window.scrollTo({ top: Math.min(window.scrollY, Math.max(top, 0)), behavior: 'instant' })
   }, [place])
 
   const empty = session.questionIds.length === 0

@@ -109,6 +109,12 @@ export function workload(deck: Deck, memory: Map<string, Memory>, now: number, t
   return out
 }
 
+/** Seconds a question usually takes this learner: the median of recent answers. */
+export function typicalPace(deck: Deck, attempts: Attempt[]): number {
+  const own = attempts.filter((a) => a.deckId === deck.id).slice(-60).map((a) => a.elapsedMs / 1000).sort((a, b) => a - b)
+  return own.length >= 5 ? Math.max(own[Math.floor(own.length / 2)]!, 5) : (deck.targetPaceSec ?? 45)
+}
+
 /** What the next day of study will bring back. */
 export function comingTomorrow(deck: Deck, memory: Map<string, Memory>, now: number): { count: number; nemeses: number } {
   const next = shiftDay(dayKey(now), 1)

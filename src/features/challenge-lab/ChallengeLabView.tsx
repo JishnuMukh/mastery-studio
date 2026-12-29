@@ -87,12 +87,12 @@ export function ChallengeLabView() {
                   aria-pressed={on}
                   onClick={() => update({ topic: t.id === 'all' ? null : t.id })}
                   className={cn(
-                    'inline-flex h-7 pointer-coarse:h-11 pointer-coarse:px-3.5 items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium transition-colors',
+                    'inline-flex h-7 max-w-full pointer-coarse:h-11 pointer-coarse:px-3.5 items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium transition-colors',
                     on ? 'border-ink bg-ink text-canvas' : 'border-line text-ink-muted hover:border-line-strong hover:text-ink',
                   )}
                 >
                   {topic ? <TopicEmblem topic={topic} size={13} plate={false} className={on ? 'text-canvas' : undefined} /> : null}
-                  {t.label}
+                  <span className="truncate">{t.label}</span>
                 </button>
               )
             })}

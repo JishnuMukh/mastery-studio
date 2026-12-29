@@ -33,9 +33,9 @@ export function TrapEntry({ trap, compact, highlighted }: { trap: Trap; compact:
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <SeverityMark severity={trap.severity} />
           {topic ? (
-            <span className="inline-flex items-center gap-1.5 text-xs text-ink-muted">
+            <span className="inline-flex min-w-0 items-center gap-1.5 text-xs text-ink-muted">
               <TopicEmblem topic={topic} size={14} plate={false} />
-              {topic.name}
+              <span className="wrap-anywhere">{topic.name}</span>
             </span>
           ) : null}
           <div className="ml-auto flex items-center gap-1">

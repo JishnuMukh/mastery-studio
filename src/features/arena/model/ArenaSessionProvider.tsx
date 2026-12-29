@@ -226,6 +226,8 @@ export function ArenaSessionProvider({ children }: { children: ReactNode }) {
       if (after === session || !id) return
       const outcome = save(after, [id], now)
       const award = outcome?.awards[0]
+      // Grade first; sound and motion only decorate what is already settled.
+      dispatch(action)
       if (award) {
         if (award.correct) sound.correct(award.run)
         else sound.wrong()
@@ -233,7 +235,6 @@ export function ArenaSessionProvider({ children }: { children: ReactNode }) {
         else if (award.tierUp) sound.tier()
         if (award.correct) sendInk(award.total, runTier(award.run))
       }
-      dispatch(action)
       // The third miss settles a gauntlet there and then, whatever the learner opens next.
       if (session.mode === 'gauntlet' && tally(after, questionMap).misses >= STRIKES) settle(after, [])
     },

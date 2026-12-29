@@ -26,7 +26,7 @@ export function QuestionSheet() {
     ? ''
     : [
         response.selected === current.answerIndex ? 'Correct.' : `Not quite. The answer is option ${current.answerIndex + 1}: ${current.options[current.answerIndex]}.`,
-        award?.total ? `${award.total} ink. ${awardNote(award)}.` : '',
+        award?.total ? `${award.total} ink${award.kind === 'miss' ? ' ' : '. '}${awardNote(award)}.` : '',
         ...moments.map((e) => `${describeEvent(e)}.`),
       ].join(' ')
   /** The button that moved on is gone or disabled, so a keyboard or screen reader continues from the new question. */

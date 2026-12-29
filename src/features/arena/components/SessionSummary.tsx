@@ -70,10 +70,11 @@ export function SessionSummary() {
       <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
         <h2 id="summary-heading" ref={heading} tabIndex={-1} className="outline-none font-serif text-[5rem] leading-[0.85] tracking-[-0.03em] tabular sm:text-[6rem]" style={{ fontVariationSettings: '"opsz" 72' }}>
           {gauntlet ? score : wager ? `${chips > 0 ? '+' : chips < 0 ? '−' : ''}${Math.abs(chips)}` : summary.correct}
+          {wager ? <span className="ml-3 text-[2rem] tracking-[-0.01em] text-ink-muted" aria-hidden>{Math.abs(chips) === 1 ? 'chip' : 'chips'}</span> : null}
           {gauntlet || wager ? null : <span className="text-ink-faint">/{summary.total}</span>}
           <span className="sr-only">{gauntlet ? ' answered correctly before the third miss' : wager ? ' chips' : ' correct'}</span>
         </h2>
-        <p className="max-w-[30ch] pb-1 font-serif text-[1.3rem] leading-snug text-ink-muted italic">{verdict({ mode: session.mode, correct: summary.correct, answered: summary.answered, best, score, chips, events: ledger.events })}</p>
+        <p className="max-w-[30ch] pb-1 font-serif text-[1.3rem] leading-snug text-ink-muted italic">{verdict({ mode: session.mode, correct: summary.correct, answered: summary.answered, best, score, chips, skipped, events: ledger.events })}</p>
       </div>
 
       <Earnings />
@@ -170,7 +171,7 @@ export function SessionSummary() {
   )
 }
 
-function verdict({ mode, correct, answered, best, score, chips, events }: { mode: string; correct: number; answered: number; best: number; score: number; chips: number; events: RewardEvent[] }) {
+function verdict({ mode, correct, answered, best, score, chips, skipped, events }: { mode: string; skipped: number; correct: number; answered: number; best: number; score: number; chips: number; events: RewardEvent[] }) {
   if (!answered) return 'Nothing answered this time.'
   if (mode === 'gauntlet') {
     const record = events.find((e) => e.type === 'record' && e.of === 'gauntlet')
@@ -179,6 +180,7 @@ function verdict({ mode, correct, answered, best, score, chips, events }: { mode
     return score === best ? `Level with your best, ${best}.` : `Your best is ${best}. Close the gap.`
   }
   if (mode === 'wager') return chips > 0 ? `${correct} of ${answered} right, and ${chips} ${chips === 1 ? 'chip' : 'chips'} up.` : chips === 0 ? `${correct} of ${answered} right, and you broke even.` : `${correct} of ${answered} right, but ${-chips} chips down. Claim less when you are unsure.`
+  if (mode === 'exam' && skipped) return `${skipped} left blank. Answer every one next time to see where you really stand.`
   if (correct === answered) return answered > 1 ? 'Every answer right.' : 'Right first time.'
   const rate = correct / answered
   if (rate >= 0.8) return 'Strong. The misses are worth a second look.'

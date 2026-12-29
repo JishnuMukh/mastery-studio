@@ -13,7 +13,7 @@ import { StreakWeek } from '@/features/rewards/components/StreakWeek'
 import { Tomorrow } from '@/features/rewards/components/Tomorrow'
 import { TallyMarks } from '@/features/rewards/components/TallyMarks'
 import { INK_COLORS, levelFor, nextInkColor, rankFor } from '@/features/rewards/model/ink'
-import { buildDailySet, buildMemory, workload } from '@/features/rewards/model/memory'
+import { buildDailySet, buildMemory, typicalPace, workload } from '@/features/rewards/model/memory'
 import { questProgress, questInk, questText, type QuestKind } from '@/features/rewards/model/quests'
 import { SEALS, sealById, drawSeal } from '@/features/rewards/model/seals'
 import { GOALS, streakInput, streakOf } from '@/features/rewards/model/state'
@@ -72,10 +72,7 @@ function DailyPlate() {
   const done = state.days[today]?.answers ?? 0
   const left = Math.max(goal - done, 0)
   const set = useMemo(() => buildDailySet(deck, attempts, { size: left || state.goal, now: Date.now(), salt: '0' }), [deck, attempts, left, state.goal])
-  const pace = useMemo(() => {
-    const own = attempts.filter((a) => a.deckId === deck.id).slice(-60).map((a) => a.elapsedMs / 1000).sort((a, b) => a - b)
-    return own.length >= 5 ? Math.max(own[Math.floor(own.length / 2)]!, 5) : (deck.targetPaceSec ?? 45)
-  }, [attempts, deck])
+  const pace = useMemo(() => typicalPace(deck, attempts), [attempts, deck])
 
   const answered = session.questionIds.filter((id) => responseFor(session, id).checked).length
   const resumable = session.mode === 'daily' && !session.completedAt && answered > 0 && answered < session.questionIds.length
@@ -119,7 +116,7 @@ function DailyPlate() {
               ? `Another set is there if you want it: ${describeSet(set)}.`
               : `${describeSet(set)[0]!.toUpperCase()}${describeSet(set).slice(1)}. About ${plural(minutes, 'minute')}.`}
       </p>
-      {left === 0 && !empty ? <Tomorrow className="mt-3 max-w-[40ch] text-[0.9375rem] font-medium" pace={pace} /> : null}
+      {left === 0 && !empty ? <Tomorrow className="mt-3 max-w-[40ch] text-[0.9375rem] font-medium" /> : null}
       {empty ? null : <TallyMarks value={done} goal={goal} className="mt-7" />}
       <div className="mt-7 flex flex-wrap items-center gap-x-4 gap-y-3">
         {empty ? (

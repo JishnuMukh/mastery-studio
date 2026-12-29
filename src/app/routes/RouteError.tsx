@@ -10,7 +10,7 @@ export function RouteError() {
       <EmptyState
         icon={<TriangleAlert />}
         title="Something went wrong"
-        body={`${message} Reload the page to try again.`}
+        body={`This screen stopped working. Your decks and answers are saved, so reload to carry on. (${message.replace(/\.$/, '')})`}
         action={
           <button type="button" onClick={() => window.location.reload()} className="inline-flex h-9 items-center rounded-md bg-primary px-3.5 text-sm font-medium text-primary-fg">
             Reload page

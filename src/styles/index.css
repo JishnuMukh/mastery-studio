@@ -293,6 +293,9 @@
   }
 }
 
+/* Decks can hold anything, so a very long word breaks instead of pushing the page sideways. */
+main :is(h1, h2, h3, p, dd, blockquote), [data-answer-option], [role='dialog'] :is(h2, p) { overflow-wrap: anywhere; }
+
 /* iPhones zoom the page when a focused field is smaller than this. Kept outside any layer so it wins over utilities. */
 @media (pointer: coarse) {
   input, textarea, select { font-size: max(16px, 1rem); }

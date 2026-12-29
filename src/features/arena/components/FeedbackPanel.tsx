@@ -25,7 +25,10 @@ export function FeedbackPanel({ question, response, explanationOpen, onToggleExp
   const sealed = moments.some((e) => e.type === 'goal' || e.type === 'level' || e.type === 'quests')
   const panel = useRef<HTMLElement>(null)
   // Bring the verdict out from under the action bar, moving no further than needed.
-  useEffect(() => panel.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), [])
+  // Braces matter: newer browsers return a promise here, which React would take for a cleanup.
+  useEffect(() => {
+    void panel.current?.scrollIntoView({ block: 'nearest', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+  }, [])
   const stake = response.confidence ? CHIPS[response.confidence] : null
   const correct = response.selected === question.answerIndex
   const relatedTrap = deck.traps.find((t) => t.relatedQuestionId === question.id)
