@@ -7,7 +7,7 @@ import { formatLongDate } from '@/lib/format'
 import { Seal } from './components/Seal'
 import { reasonText, SealPress } from './components/SealPress'
 import { INK_COLORS, levelFor, rankFor } from './model/ink'
-import { RARE_WITHIN, rarityLabel, sealById, SEALS, type EarnedSeal, type Rarity } from './model/seals'
+import { RARE_WITHIN, RARITY_ODDS, rarityLabel, sealById, SEALS, type EarnedSeal, type Rarity } from './model/seals'
 import { bestStreakOf, streakInput } from './model/state'
 import { studiedInLast } from './model/streak'
 import { useRewards } from './RewardsProvider'
@@ -72,7 +72,7 @@ export function CollectionView() {
           )
         })}
         <p className="max-w-[62ch] text-[0.8125rem] text-ink-muted">
-          You never get a duplicate, and at least one in every {RARE_WITHIN} is rare or gilt. Seals can’t be bought or lost.
+          You never get a duplicate, and at least one in every {RARE_WITHIN} is rare or gilt. The odds are {[...TIERS].reverse().map((t) => `${Math.round(RARITY_ODDS[t] * 100)}% ${rarityLabel[t].toLowerCase()}`).join(', ')}. Seals can’t be bought or lost.
         </p>
       </div>
 
