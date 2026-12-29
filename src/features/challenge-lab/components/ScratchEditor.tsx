@@ -22,7 +22,7 @@ export function ScratchEditor({ value, onChange, onReset, language, label }: Scr
   const indent = language === 'python' ? '    ' : '  '
   const lines = value.split('\n')
   // Shared by the textarea and its mirror so both wrap at exactly the same points.
-  const textClass = cn('px-4 text-[13.5px] leading-[1.7] whitespace-pre-wrap [overflow-wrap:anywhere] [tab-size:4]', language !== 'notes' ? 'font-mono' : 'font-sans')
+  const textClass = cn('px-4 text-[0.84375rem] leading-[1.7] whitespace-pre-wrap [overflow-wrap:anywhere] [tab-size:4]', language !== 'notes' ? 'font-mono' : 'font-sans')
   const isCode = language !== 'notes'
 
   function updateCursor() {
@@ -69,7 +69,7 @@ export function ScratchEditor({ value, onChange, onReset, language, label }: Scr
             <Fragment key={i}>
               <div
                 aria-hidden
-                className={cn('relative pr-3 text-right font-mono text-[12px] leading-[calc(13.5px*1.7)] text-editor-faint tabular select-none', cursor.line === i + 1 && 'text-editor-ink')}
+                className={cn('relative pr-3 text-right font-mono text-[0.75rem] leading-[calc(13.5px*1.7)] text-editor-faint tabular select-none', cursor.line === i + 1 && 'text-editor-ink')}
               >
                 {i + 1}
               </div>
@@ -103,7 +103,7 @@ export function ScratchEditor({ value, onChange, onReset, language, label }: Scr
           />
         </div>
       </div>
-      <div className="flex h-8 min-w-0 items-center gap-4 overflow-hidden border-t border-editor-line bg-editor-gutter px-3 text-[11.5px] text-editor-faint">
+      <div className="flex h-8 min-w-0 items-center gap-4 overflow-hidden border-t border-editor-line bg-editor-gutter px-3 text-[0.71875rem] text-editor-faint">
         <span className="font-medium text-editor-ink" translate="no">
           {isCode ? language : 'Notes'}
         </span>

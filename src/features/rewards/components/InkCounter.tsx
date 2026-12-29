@@ -43,14 +43,14 @@ export function InkCounter() {
         to="/collection"
         data-ink-counter
         aria-label={`Level ${level}, ${state.ink} ink. Open your collection`}
-        className="group flex h-9 items-center gap-2 rounded-md px-2 text-[13px] transition-colors hover:bg-recessed"
+        className="group flex h-9 items-center gap-2 rounded-md px-2 text-[0.8125rem] transition-colors hover:bg-recessed"
       >
         <motion.span
           key={state.ink}
           initial={{ scale: 1 }}
           animate={{ scale: [1, 1.14, 1] }}
           transition={{ delay: 0.5, duration: 0.3 }}
-          className="grid size-6 place-items-center rounded-full bg-pigment font-mono text-[11px] font-semibold text-pigment-fg tabular"
+          className="grid size-6 place-items-center rounded-full bg-pigment font-mono text-[0.6875rem] font-semibold text-pigment-fg tabular"
         >
           {level}
         </motion.span>

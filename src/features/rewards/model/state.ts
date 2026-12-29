@@ -3,7 +3,7 @@ import type { Deck, TopicAccent } from '@/types/deck'
 import type { Attempt } from '@/types/progress'
 import { INK_COLORS, levelFor, rankFor, scoreAnswer, type Award, type AwardKind } from './ink'
 import { advance, type Memory } from './memory'
-import { QUEST_INK, questProgress, type Quest } from './quests'
+import { questInk, questProgress, type Quest } from './quests'
 import { SPARE_INK, rollSeal, sealById, type EarnedSeal, type SealDesign, type SealReason } from './seals'
 import { bestStreak, currentStreak, MAX_REST_DAYS, REST_DAY_EVERY, restDaysNeeded, STREAK_MIN, type StreakInput } from './streak'
 
@@ -30,6 +30,14 @@ export interface PendingSeal {
   reason: SealReason
   at: number
   accent: TopicAccent
+  /** Name of the topic being studied when it was earned. */
+  topic?: string
+}
+
+/** What was being studied: gives a seal its colour and its story. */
+export interface Origin {
+  accent: TopicAccent
+  topic?: string
 }
 
 export interface RewardsState {
@@ -78,7 +86,8 @@ export type RewardEvent =
   | { type: 'quests' }
   | { type: 'level'; level: number; rank: string; newRank: boolean; inkColor: string | null }
   | { type: 'bonus'; label: string; ink: number }
-  | { type: 'record'; label: string }
+  /** Replaces an earlier record of the same kind in a session, so one long run is one record. */
+  | { type: 'record'; of: 'run' | 'gauntlet'; label: string; first?: boolean }
 
 export const streakInput = (s: RewardsState): StreakInput => ({
   studied: new Set(Object.entries(s.days).filter(([, d]) => d.counted).map(([k]) => k)),
@@ -93,7 +102,7 @@ function touchDay(s: RewardsState, today: string): [RewardsState, DayLog] {
 }
 
 /** Pays out goals, streaks, quests and levels after a change. Mutates only the fresh copies it is given. */
-function settle(before: RewardsState, s: RewardsState, log: DayLog, now: number, accent: TopicAccent, available: number): RewardEvent[] {
+function settle(before: RewardsState, s: RewardsState, log: DayLog, now: number, origin: Origin, available: number): RewardEvent[] {
   const today = dayKey(now)
   const events: RewardEvent[] = []
   const pay = (ink: number) => {
@@ -101,7 +110,7 @@ function settle(before: RewardsState, s: RewardsState, log: DayLog, now: number,
     log.ink += ink
   }
   const owe = (reason: SealReason) => {
-    s.pending = [...s.pending, { reason, at: now, accent }]
+    s.pending = [...s.pending, { reason, at: now, accent: origin.accent, ...(origin.topic ? { topic: origin.topic } : {}) }]
   }
 
   if (!log.counted && log.answers >= Math.min(STREAK_MIN, Math.max(available, 1))) {
@@ -126,8 +135,8 @@ function settle(before: RewardsState, s: RewardsState, log: DayLog, now: number,
     s.quests.items.forEach((quest, i) => {
       if (done.includes(i) || questProgress(quest, log) < quest.target) return
       done.push(i)
-      pay(QUEST_INK)
-      events.push({ type: 'quest', quest, ink: QUEST_INK })
+      pay(questInk(quest))
+      events.push({ type: 'quest', quest, ink: questInk(quest) })
     })
     if (done.length !== s.quests.done.length) {
       s.quests = { ...s.quests, done }
@@ -164,7 +173,7 @@ export function applyAnswers(
   const byId = new Map(deck.questions.map((q) => [q.id, q]))
   const awards: Award[] = []
   let run = input.run
-  let accent: TopicAccent = 'ochre'
+  let from: Origin = { accent: 'ochre' }
   let bestRun = 0
   for (const a of attempts) {
     const q = byId.get(a.questionId)
@@ -179,14 +188,15 @@ export function applyAnswers(
     if (a.correct) log.correct++
     if (!log.topics.includes(a.topicId)) log.topics.push(a.topicId)
     bestRun = Math.max(bestRun, run)
-    accent = deck.topics.find((t) => t.id === a.topicId)?.accent ?? accent
+    const topic = deck.topics.find((t) => t.id === a.topicId)
+    if (topic) from = { accent: topic.accent, topic: topic.name }
   }
   log.bestRun = Math.max(log.bestRun, bestRun)
   const beaten = awards.filter((a) => a.kind === 'nemesis').length
   state.records = { ...state.records, run: Math.max(state.records.run, bestRun), nemeses: state.records.nemeses + beaten }
-  const events = settle(prev, state, log, now, accent, deck.questions.length)
+  const events = settle(prev, state, log, now, from, deck.questions.length)
   // Beating an old record matters once there is a record worth beating.
-  if (bestRun > prev.records.run && prev.records.run >= 5 && bestRun === prev.records.run + 1) events.push({ type: 'record', label: `Longest run yet: ${bestRun}` })
+  if (bestRun > prev.records.run && prev.records.run >= 5) events.push({ type: 'record', of: 'run', label: `Longest run yet: ${bestRun}` })
   return { state, awards, events, run }
 }
 
@@ -201,7 +211,7 @@ export type Activity =
 export const CHIP_INK = 3
 export const TRAP_INK = 3
 
-export function applyActivity(prev: RewardsState, activity: Activity, input: { now: number; accent: TopicAccent; available: number }): Outcome {
+export function applyActivity(prev: RewardsState, activity: Activity, input: Origin & { now: number; available: number }): Outcome {
   const [state, log] = touchDay(prev, dayKey(input.now))
   const extra: RewardEvent[] = []
   const pay = (label: string, ink: number) => {
@@ -220,7 +230,7 @@ export function applyActivity(prev: RewardsState, activity: Activity, input: { n
       log.gauntlet = Math.max(log.gauntlet, activity.score)
       if (activity.score > best) {
         state.records = { ...state.records, gauntlet: { ...state.records.gauntlet, [activity.deckId]: activity.score } }
-        if (best > 0) extra.push({ type: 'record', label: `New Gauntlet best: ${activity.score}` })
+        extra.push({ type: 'record', of: 'gauntlet', first: best === 0, label: best ? `New Gauntlet best: ${activity.score}` : `First Gauntlet run: ${activity.score}` })
       }
       break
     }
@@ -241,17 +251,28 @@ export function applyActivity(prev: RewardsState, activity: Activity, input: { n
       break
     }
   }
-  const events = settle(prev, state, log, input.now, input.accent, input.available)
+  const events = settle(prev, state, log, input.now, input, input.available)
   return { state, awards: [], events: [...extra, ...events], run: 0 }
 }
 
-/** Presses the oldest waiting seal. With the set complete it becomes ink instead. */
-export function pressSeal(prev: RewardsState, random: () => number, now: number): { state: RewardsState; seal: SealDesign | null } {
+/** A new daily goal can be one today has already met. */
+export function changeGoal(prev: RewardsState, goal: number, input: Origin & { now: number; available: number }): Outcome {
+  if (!prev.days[dayKey(input.now)]) return { state: { ...prev, goal }, awards: [], events: [], run: 0 }
+  const [state, log] = touchDay({ ...prev, goal }, dayKey(input.now))
+  return { state, awards: [], events: settle(prev, state, log, input.now, input, input.available), run: 0 }
+}
+
+/** Presses the oldest waiting seal. With the set complete it becomes ink instead, which can reach a new level. */
+export function pressSeal(prev: RewardsState, random: () => number, now: number): { state: RewardsState; seal: SealDesign | null; events: RewardEvent[] } {
   const [next, ...rest] = prev.pending
-  if (!next) return { state: prev, seal: null }
+  if (!next) return { state: prev, seal: null, events: [] }
   const seal = rollSeal(prev.seals, random)
-  if (!seal) return { state: { ...prev, pending: rest, ink: prev.ink + SPARE_INK }, seal: null }
-  return { state: { ...prev, pending: rest, seals: [...prev.seals, { id: seal.id, at: now, reason: next.reason, accent: next.accent }] }, seal }
+  if (!seal) {
+    const [state, log] = touchDay({ ...prev, pending: rest, ink: prev.ink + SPARE_INK }, dayKey(now))
+    log.ink += SPARE_INK
+    return { state, seal: null, events: settle(prev, state, log, now, next, Infinity) }
+  }
+  return { state: { ...prev, pending: rest, seals: [...prev.seals, { id: seal.id, at: now, reason: next.reason, accent: next.accent, ...(next.topic ? { topic: next.topic } : {}) }] }, seal, events: [] }
 }
 
 /** Runs once per visit: spends rest days on missed days so a short break keeps the streak. */
@@ -295,7 +316,9 @@ export function seedFromHistory(decks: Deck[], attempts: Attempt[]): RewardsStat
 /* ---------- Reading untrusted data ---------- */
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
-const count = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? Math.max(0, Math.floor(v)) : 0)
+const count = (v: unknown, max = 1e9) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(max, Math.max(0, Math.floor(v))) : 0)
+/** Dates in milliseconds are larger than any sensible count. */
+const time = (v: unknown) => count(v, 8.64e15)
 const strings = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [])
 const DAY = /^\d{4}-\d{2}-\d{2}$/
 const ACCENTS = ['ochre', 'lapis', 'moss', 'rosewood', 'teal']
@@ -318,6 +341,7 @@ export function readRewards(v: unknown): RewardsState | null {
     }
   }
   const accent = (x: unknown) => (ACCENTS.includes(x as string) ? (x as TopicAccent) : 'ochre')
+  const topic = (x: unknown) => (typeof x === 'string' && x ? { topic: x.slice(0, 200) } : {})
   const reason = (x: unknown) => (REASONS.includes(x as string) ? (x as SealReason) : 'goal')
   const list = (x: unknown) => (Array.isArray(x) ? x.filter(isObject) : [])
   const records = isObject(v.records) ? v.records : {}
@@ -334,13 +358,13 @@ export function readRewards(v: unknown): RewardsState | null {
     rested: strings(v.rested).filter((d) => DAY.test(d)),
     seals: list(v.seals)
       .filter((s) => typeof s.id === 'string' && sealById.has(s.id) && !seen.has(s.id) && Boolean(seen.add(s.id)))
-      .map((s) => ({ id: s.id as string, at: count(s.at), reason: reason(s.reason), accent: accent(s.accent) })),
-    pending: list(v.pending).slice(0, 50).map((p) => ({ reason: reason(p.reason), at: count(p.at), accent: accent(p.accent) })),
+      .map((s) => ({ id: s.id as string, at: time(s.at), reason: reason(s.reason), accent: accent(s.accent), ...topic(s.topic) })),
+    pending: list(v.pending).slice(0, 1000).map((p) => ({ reason: reason(p.reason), at: time(p.at), accent: accent(p.accent), ...topic(p.topic) })),
     claimed: strings(v.claimed),
     quests: {
       day: typeof quests.day === 'string' ? quests.day : '',
       items: list(quests.items).filter((q) => QUESTS.includes(q.kind as string)).map((q) => ({ kind: q.kind as Quest['kind'], target: Math.max(1, count(q.target)) })),
-      done: Array.isArray(quests.done) ? quests.done.map(count) : [],
+      done: Array.isArray(quests.done) ? quests.done.map((n) => count(n)) : [],
     },
     records: {
       run: count(records.run),

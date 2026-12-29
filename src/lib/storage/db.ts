@@ -158,6 +158,20 @@ function memoryBackend(): StorageBackend {
   }
 }
 
+/* ---------- Other tabs ---------- */
+
+export type Changed = 'attempts' | 'study' | 'rewards' | 'library'
+const channel = typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel(DB_NAME)
+
+/** Tells other open tabs that something was saved, so they show it instead of later writing old data over it. */
+export const announce = (what: Changed) => channel?.postMessage(what)
+
+export function onOtherTab(listener: (what: Changed) => void) {
+  const handle = (event: MessageEvent<Changed>) => listener(event.data)
+  channel?.addEventListener('message', handle)
+  return () => channel?.removeEventListener('message', handle)
+}
+
 type StoredData = Awaited<ReturnType<StorageBackend['loadAll']>>
 
 /** Reads version A's decks and progress without changing them. Null when there are none. */

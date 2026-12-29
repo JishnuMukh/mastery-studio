@@ -22,6 +22,8 @@ export interface SessionState {
   responses: Record<string, QuestionResponse>
   /** When the current question's clock started; null while paused. */
   runningSince: number | null
+  /** Whether the arena is what the learner is looking at. */
+  onScreen: boolean
   startedAt: number
   completedAt: number | null
   explanationOpen: boolean
@@ -42,14 +44,15 @@ export type SessionAction =
 
 const blank: QuestionResponse = { selected: null, checked: false, elapsedMs: 0 }
 
-export function createSession(key: string, mode: StudyMode, questionIds: string[], now: number, startIndex = 0): SessionState {
+export function createSession(key: string, mode: StudyMode, questionIds: string[], now: number, startIndex = 0, onScreen = false): SessionState {
   return {
     key,
     mode,
     questionIds,
     index: Math.min(Math.max(startIndex, 0), Math.max(questionIds.length - 1, 0)),
     responses: {},
-    runningSince: questionIds.length ? now : null,
+    runningSince: questionIds.length && onScreen ? now : null,
+    onScreen,
     startedAt: now,
     completedAt: null,
     explanationOpen: true,
@@ -70,7 +73,7 @@ function pause(s: SessionState, now: number): SessionState {
 export function sessionReducer(s: SessionState, a: SessionAction): SessionState {
   switch (a.type) {
     case 'reset':
-      return createSession(a.key, a.mode, a.questionIds, a.now, a.startIndex)
+      return createSession(a.key, a.mode, a.questionIds, a.now, a.startIndex, s.onScreen)
     case 'select': {
       const id = currentId(s)
       if (!id || s.completedAt) return s
@@ -79,10 +82,11 @@ export function sessionReducer(s: SessionState, a: SessionAction): SessionState 
       return { ...s, responses: { ...s.responses, [id]: { ...r, selected: a.option, struck: r.struck?.filter((o) => o !== a.option) } } }
     }
     case 'visible': {
-      if (!a.on) return pause(s, a.now)
+      if (s.onScreen === a.on) return s
+      if (!a.on) return { ...pause(s, a.now), onScreen: false }
       const id = currentId(s)
-      if (!id || s.completedAt || s.runningSince !== null || responseFor(s, id).checked) return s
-      return { ...s, runningSince: a.now }
+      const idle = !id || s.completedAt || responseFor(s, id).checked
+      return { ...s, onScreen: true, runningSince: idle ? null : a.now }
     }
     case 'strike': {
       const id = currentId(s)
@@ -102,7 +106,7 @@ export function sessionReducer(s: SessionState, a: SessionAction): SessionState 
       const next = { ...s, questionIds: a.questionIds, index: index >= 0 ? index : Math.min(s.index, Math.max(a.questionIds.length - 1, 0)) }
       if (!a.questionIds.length) return { ...next, runningSince: null }
       const answered = responseFor(next, currentId(next)).checked
-      return { ...next, runningSince: s.completedAt || answered ? null : (s.runningSince ?? a.now) }
+      return { ...next, runningSince: s.completedAt || answered || !s.onScreen ? null : (s.runningSince ?? a.now) }
     }
     case 'check': {
       const id = currentId(s)
@@ -117,7 +121,7 @@ export function sessionReducer(s: SessionState, a: SessionAction): SessionState 
       if (a.index < 0 || a.index >= s.questionIds.length) return s
       const paused = pause(s, a.now)
       const target = responseFor(paused, paused.questionIds[a.index])
-      return { ...paused, index: a.index, completedAt: null, runningSince: target.checked ? null : a.now }
+      return { ...paused, index: a.index, completedAt: null, runningSince: target.checked || !s.onScreen ? null : a.now }
     }
     case 'complete': {
       const paused = pause(s, a.now)

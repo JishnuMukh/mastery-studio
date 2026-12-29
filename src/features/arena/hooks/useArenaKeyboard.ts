@@ -33,6 +33,11 @@ export function useArenaKeyboard(enabled: boolean) {
 
   useHotkeys(
     (event) => {
+      // Holding a key must not race through questions or finish an exam.
+      if (event.repeat) {
+        if (event.key === 'Enter' && event.target instanceof Element && event.target.closest('[data-arena]')) event.preventDefault()
+        return
+      }
       if (event.metaKey || event.ctrlKey || event.altKey || isOverlayOpen()) return
       const target = event.target instanceof HTMLElement ? event.target : null
       if (target?.closest('[data-keys-local]') && event.key.startsWith('Arrow')) return
@@ -43,7 +48,8 @@ export function useArenaKeyboard(enabled: boolean) {
 
       const optionCount = current?.options.length ?? 0
       const digit = /^Digit([1-6])$/.exec(event.code)?.[1]
-      if (event.shiftKey && digit && Number(digit) <= optionCount && !done && !response.checked) {
+      // On layouts such as French AZERTY digits are typed with Shift, so there Shift+n chooses.
+      if (event.shiftKey && digit && !/^\d$/.test(key) && Number(digit) <= optionCount && !done && !response.checked) {
         event.preventDefault()
         arena.strike(Number(digit) - 1)
         return
@@ -54,7 +60,7 @@ export function useArenaKeyboard(enabled: boolean) {
         arena.check(stake)
         return
       }
-      if (!event.shiftKey && /^[1-6]$/.test(key) && Number(key) <= optionCount && !done && current) {
+      if (/^[1-6]$/.test(key) && Number(key) <= optionCount && !done && current) {
         event.preventDefault()
         arena.select((Number(key) - 1) as OptionIndex)
         return

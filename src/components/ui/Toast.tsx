@@ -31,19 +31,19 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       <div
         aria-live="polite"
         role="status"
-        className="pointer-events-none fixed inset-x-0 bottom-[calc(76px+env(safe-area-inset-bottom))] z-[60] flex flex-col items-center gap-2 px-4 md:bottom-6"
+        className="pointer-events-none fixed inset-x-0 top-[calc(0.6rem+env(safe-area-inset-top))] z-[60] flex flex-col items-center gap-2 px-4"
       >
         <AnimatePresence initial={false}>
           {items.map((t) => (
             <motion.div
               key={t.id}
               layout
-              initial={{ opacity: 0, y: 8, scale: 0.98 }}
+              initial={{ opacity: 0, y: -8, scale: 0.98 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 4, transition: { duration: 0.12 } }}
+              exit={{ opacity: 0, y: -4, transition: { duration: 0.12 } }}
               transition={{ type: 'spring', stiffness: 480, damping: 36 }}
               className={cn(
-                'pointer-events-auto flex items-center gap-2 rounded-lg py-2 pr-3.5 pl-3 text-[13px] font-medium shadow-pop',
+                'flex items-center gap-2 rounded-lg py-2 pr-3.5 pl-3 text-[0.8125rem] font-medium shadow-pop',
                 t.tone === 'reward' ? 'border border-gold-line bg-gold-soft text-gold-ink' : 'bg-ink text-canvas',
               )}
             >

@@ -46,7 +46,7 @@ export function ChallengeWorkspace({ challenge, onBack }: { challenge: Challenge
   function grade(g: SelfGrade) {
     updateChallenge(challenge.id, { status: g })
     if (paid || !attempted) return
-    record({ type: 'lab', key, ink: LAB_INK }, topic?.accent ?? 'ochre')
+    record({ type: 'lab', key, ink: LAB_INK }, topic)
     notify(`Attempt graded: +${LAB_INK} ink`, 'reward')
   }
 
@@ -54,28 +54,28 @@ export function ChallengeWorkspace({ challenge, onBack }: { challenge: Challenge
     <div className={cn('flex min-h-0 flex-1 flex-col xl:grid xl:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]', topic && `accent-${topic.accent}`)}>
       {/* Brief */}
       <section aria-labelledby="challenge-title" className="min-w-0 overflow-y-auto border-line px-5 py-6 sm:px-8 xl:border-r">
-        <button type="button" onClick={onBack} className="mb-5 inline-flex items-center gap-1.5 text-[13px] font-medium text-ink-muted hover:text-ink lg:hidden">
+        <button type="button" onClick={onBack} className="mb-5 inline-flex items-center gap-1.5 text-[0.8125rem] font-medium text-ink-muted hover:text-ink lg:hidden">
           <ArrowLeft className="size-4" aria-hidden />
           All challenges
         </button>
         <div className="flex items-center gap-3">
           {topic ? <TopicEmblem topic={topic} size={34} /> : null}
           <div className="min-w-0 text-xs text-ink-muted">
-            <p className="truncate text-[13px] font-semibold text-accent-ink">{topic?.name}</p>
+            <p className="truncate text-[0.8125rem] font-semibold text-accent-ink">{topic?.name}</p>
             <div className="flex items-center gap-3">
               <DifficultyMark difficulty={challenge.difficulty} />
               <span className="tabular">About {challenge.estimatedMinutes} min</span>
             </div>
           </div>
         </div>
-        <h1 id="challenge-title" className="mt-6 font-serif text-[1.85rem] leading-[1.2] tracking-[-0.01em]" style={{ fontVariationSettings: '"opsz" 48' }}>
+        <h2 id="challenge-title" className="mt-6 font-serif text-[1.85rem] leading-[1.2] tracking-[-0.01em]" style={{ fontVariationSettings: '"opsz" 48' }}>
           {challenge.title}
-        </h1>
+        </h2>
         <p className="mt-4 max-w-[62ch] font-serif text-[1.08rem] leading-[1.65] whitespace-pre-line text-ink">{challenge.prompt}</p>
 
         {challenge.requirements.length ? (
           <>
-            <h2 className="mt-7 text-[13px] font-semibold">Requirements</h2>
+            <h3 className="mt-7 text-[0.8125rem] font-semibold">Requirements</h3>
             <ul className="mt-2.5 space-y-2">
               {challenge.requirements.map((r) => (
                 <li key={r} className="flex gap-2.5 text-sm text-ink">
@@ -91,15 +91,15 @@ export function ChallengeWorkspace({ challenge, onBack }: { challenge: Challenge
 
         <section aria-labelledby="grade-heading" className="mt-8 border-t border-line pt-6">
           <div className="flex items-center justify-between gap-3">
-            <h2 id="grade-heading" className="text-[13px] font-semibold">
+            <h3 id="grade-heading" className="text-[0.8125rem] font-semibold">
               Grade your attempt
-            </h2>
+            </h3>
             <span className="inline-flex items-center gap-1.5 text-xs text-ink-muted">
               <ChallengeStatusIcon status={progress.status} className="size-3.5" />
               {statusLabel[progress.status]}
             </span>
           </div>
-          <p className="mt-1 text-[13px] text-ink-muted">Compare your work with the expected result, then be honest. {paid ? 'You have earned the ink for this one.' : `Your first graded attempt earns ${LAB_INK} ink, whichever grade you give${attempted ? '' : '. Write your own answer first'}.`}</p>
+          <p className="mt-1 text-[0.8125rem] text-ink-muted">Compare your work with the expected result, then be honest. {paid ? 'You have earned the ink for this one.' : `Your first graded attempt earns ${LAB_INK} ink, whichever grade you give${attempted ? '' : '. Write your own answer first'}.`}</p>
           <div className="mt-3 grid grid-cols-3 gap-2" role="group" aria-label="Self grade">
             {(
               [
@@ -116,7 +116,7 @@ export function ChallengeWorkspace({ challenge, onBack }: { challenge: Challenge
                   aria-pressed={active}
                   onClick={() => grade(value)}
                   className={cn(
-                    'flex h-11 items-center justify-center gap-2 rounded-md border text-[13px] font-medium transition-[border-color,background-color,transform] active:scale-[0.98]',
+                    'flex h-11 items-center justify-center gap-2 rounded-md border text-[0.8125rem] font-medium transition-[border-color,background-color,transform] active:scale-[0.98]',
                     active ? 'border-ink bg-surface-raised text-ink shadow-[0_0_0_1px_var(--ink)]' : 'border-line bg-surface text-ink-muted hover:border-line-strong hover:text-ink',
                   )}
                 >
@@ -142,7 +142,7 @@ export function ChallengeWorkspace({ challenge, onBack }: { challenge: Challenge
               aria-controls={`panel-${t.id}`}
               onClick={() => setTab(t.id)}
               className={cn(
-                'relative h-9 shrink-0 rounded-t-md px-3 text-[12.5px] font-medium whitespace-nowrap transition-colors',
+                'relative h-9 shrink-0 rounded-t-md px-3 text-[0.78125rem] font-medium whitespace-nowrap transition-colors',
                 tab === t.id ? 'bg-editor text-editor-ink' : 'text-editor-faint hover:text-editor-ink',
               )}
             >
@@ -164,8 +164,8 @@ export function ChallengeWorkspace({ challenge, onBack }: { challenge: Challenge
           ) : null}
           {tab === 'expected' ? (
             <div className="flex-1 overflow-auto p-4">
-              <p className="mb-2 text-[11.5px] font-medium text-editor-faint">{challenge.kind === 'code' ? 'Running the starter calls should print' : 'Checklist'}</p>
-              <pre className={cn('rounded-md border border-editor-line bg-editor-gutter p-4 text-[13px] leading-[1.7] whitespace-pre-wrap text-editor-ink', challenge.kind === 'code' ? 'font-mono' : 'font-sans')}>
+              <p className="mb-2 text-[0.71875rem] font-medium text-editor-faint">{challenge.kind === 'code' ? 'Running the starter calls should print' : 'Checklist'}</p>
+              <pre className={cn('rounded-md border border-editor-line bg-editor-gutter p-4 text-[0.8125rem] leading-[1.7] whitespace-pre-wrap text-editor-ink', challenge.kind === 'code' ? 'font-mono' : 'font-sans')}>
                 {challenge.expected}
               </pre>
             </div>
@@ -184,7 +184,7 @@ export function ChallengeWorkspace({ challenge, onBack }: { challenge: Challenge
                 <div className="max-w-xs">
                   <Lock className="mx-auto size-5 text-editor-faint" aria-hidden />
                   <p className="mt-3 text-sm font-medium text-editor-ink">Solution hidden</p>
-                  <p className="mt-1 text-[13px] text-editor-faint">Make a real attempt first. Revealing it is noted alongside your self-grade.</p>
+                  <p className="mt-1 text-[0.8125rem] text-editor-faint">Make a real attempt first. Revealing it is noted alongside your self-grade.</p>
                   <Button
                     className="mt-4 border-editor-line bg-editor-gutter text-editor-ink shadow-none hover:border-editor-faint hover:bg-editor-line"
                     onClick={() => updateChallenge(challenge.id, { solutionShown: true, status: progress.status === 'not-started' ? 'in-progress' : progress.status })}
@@ -207,9 +207,9 @@ function HintStack({ challenge, shown, onReveal }: { challenge: Challenge; shown
   return (
     <section aria-labelledby="hints-heading" className="mt-8">
       <div className="flex items-center justify-between">
-        <h2 id="hints-heading" className="text-[13px] font-semibold">
+        <h3 id="hints-heading" className="text-[0.8125rem] font-semibold">
           Hints
-        </h2>
+        </h3>
         <span className="text-xs text-ink-muted tabular">
           {shown} of {total} shown
         </span>

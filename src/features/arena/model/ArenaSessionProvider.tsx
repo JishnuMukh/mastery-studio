@@ -1,8 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from 'react'
 import { useStudy } from '@/app/providers/StudyProvider'
-import { useToast } from '@/components/ui/Toast'
 import { sendInk } from '@/features/rewards/components/InkFlight'
-import { describeEvent } from '@/features/rewards/describe'
 import { runTier, type Award } from '@/features/rewards/model/ink'
 import { buildDailySet, buildGauntlet, buildSlips, buildWager } from '@/features/rewards/model/memory'
 import type { Outcome, RewardEvent } from '@/features/rewards/model/state'
@@ -16,8 +14,10 @@ import { createSession, currentId, responseFor, sessionReducer, STRIKES, tally, 
 export interface Ledger {
   awards: Award[]
   events: RewardEvent[]
+  /** Events set off by one answer, shown with its feedback. */
+  moments: Record<string, RewardEvent[]>
 }
-const emptyLedger: Ledger = { awards: [], events: [] }
+const emptyLedger: Ledger = { awards: [], events: [], moments: {} }
 
 interface StartOptions {
   mode: StudyMode
@@ -72,7 +72,6 @@ const sameList = (a: string[], b: string[]) => a.length === b.length && a.every(
 export function ArenaSessionProvider({ children }: { children: ReactNode }) {
   const { deck, state, attempts, setTopic, setMode, recordAttempts } = useStudy()
   const rewards = useRewards()
-  const notify = useToast()
   const { goal, days } = rewards.state
   /** sessionId:questionId pairs already saved, so revisiting a finished exam never double-counts. */
   const recorded = useRef(new Set<string>())
@@ -83,6 +82,8 @@ export function ArenaSessionProvider({ children }: { children: ReactNode }) {
   const base = `${deck.id}|${state.topicId}|${state.mode}`
   const key = `${base}|${draw.nonce}`
   const picked = draw.base === base ? draw : null
+  // A hand-picked set belongs to one visit; leaving for another mode or topic forgets it.
+  if (draw.base && !picked) setDraw({ nonce: draw.nonce, base: '' })
 
   /** Deck order, for the modes that simply walk through it. */
   const inOrder = useCallback(() => {
@@ -137,19 +138,22 @@ export function ArenaSessionProvider({ children }: { children: ReactNode }) {
   const ledger = mine ? earned.ledger : emptyLedger
 
   const bank = useCallback(
-    (outcome: Outcome, options: { quiet?: boolean } = {}) => {
+    (outcome: Outcome, questionId?: string) => {
       setEarned((prev) => {
         const old = prev.sessionId === sessionId ? prev : { sessionId, run: 0, ledger: emptyLedger }
         return {
           sessionId,
           run: outcome.awards.length ? outcome.run : old.run,
-          ledger: { awards: [...old.ledger.awards, ...outcome.awards], events: [...old.ledger.events, ...outcome.events] },
+          ledger: {
+            awards: [...old.ledger.awards, ...outcome.awards],
+            events: [...old.ledger.events.filter((e) => e.type !== 'record' || !outcome.events.some((n) => n.type === 'record' && n.of === e.of)), ...outcome.events],
+            // A growing record run is told once, at the end.
+            moments: questionId ? { ...old.ledger.moments, [questionId]: outcome.events.filter((e) => e.type !== 'record') } : old.ledger.moments,
+          },
         }
       })
-      // At the end of a session the summary tells this story, so toasts would only repeat it.
-      if (!options.quiet) outcome.events.filter((e) => e.type !== 'quests').slice(0, 3).forEach((e) => notify(describeEvent(e), 'reward'))
     },
-    [sessionId, notify],
+    [sessionId],
   )
 
   const setVisible = useCallback((on: boolean) => dispatch({ type: 'visible', on, now: Date.now() }), [])
@@ -182,53 +186,70 @@ export function ArenaSessionProvider({ children }: { children: ReactNode }) {
       // Score against the history as it was, then add these answers to it.
       const outcome = rewards.award(deck, out, { length: run, counts: s.mode !== 'exam' })
       recordAttempts(out)
-      bank(outcome, { quiet: s.mode === 'exam' })
+      bank(outcome, s.mode === 'exam' ? undefined : ids[0])
       return outcome
     },
     [deck, questionMap, recordAttempts, rewards.award, run, sessionId, bank],
   )
 
+  /** Credits the whole-session part of a finished game, once per session. */
+  const settle = useCallback(
+    (after: SessionState, awards: Award[]) => {
+      const done = `${sessionId}:done`
+      const result = tally(after, questionMap)
+      const answered = result.correct + result.misses
+      if (!answered || recorded.current.has(done)) return
+      const last = questionMap.get(currentId(after) ?? '')
+      const topic = deck.topics.find((t) => t.id === last?.topicId)
+      if (after.mode === 'wager') {
+        // Being certain about something you got right earlier today is no gamble, so those chips are not paid.
+        const known = new Set(awards.filter((a) => a.kind === 'repeat').map((a) => a.questionId))
+        const paid = tally({ ...after, questionIds: after.questionIds.filter((id) => !known.has(id)) }, questionMap)
+        bank(rewards.record({ type: 'wager', chips: paid.chips }, topic))
+      } else if (after.mode === 'gauntlet') bank(rewards.record({ type: 'gauntlet', deckId: deck.id, score: result.correct }, topic))
+      else if (after.mode === 'exam' && answered >= Math.min(5, after.questionIds.length)) bank(rewards.record({ type: 'exam' }, topic))
+      else return
+      recorded.current.add(done)
+    },
+    [sessionId, questionMap, deck, bank, rewards.record],
+  )
+
+  const { misses, correct: score, chips } = useMemo(() => tally(session, questionMap), [session, questionMap])
+
   const check = useCallback(
     (confidence?: Confidence) => {
       const now = Date.now()
+      if (session.mode === 'gauntlet' && misses >= STRIKES) return
       const action = { type: 'check', now, confidence } as const
       const after = sessionReducer(session, action)
       const id = currentId(session)
       if (after === session || !id) return
-      const award = save(after, [id], now)?.awards[0]
+      const outcome = save(after, [id], now)
+      const award = outcome?.awards[0]
       if (award) {
         if (award.correct) sound.correct(award.run)
         else sound.wrong()
-        if (award.tierUp) sound.tier()
+        if (outcome?.events.some((e) => e.type === 'goal' || e.type === 'level')) sound.reward()
+        else if (award.tierUp) sound.tier()
         if (award.correct) sendInk(award.total, runTier(award.run))
       }
       dispatch(action)
+      // The third miss settles a gauntlet there and then, whatever the learner opens next.
+      if (session.mode === 'gauntlet' && tally(after, questionMap).misses >= STRIKES) settle(after, [])
     },
-    [session, save],
+    [session, save, misses, questionMap, settle],
   )
 
   const finish = useCallback(
     (now: number) => {
       const after = sessionReducer(session, { type: 'complete', now })
       // Exam answers are graded together, so they are saved when the exam ends.
-      if (session.mode === 'exam') save(after, session.questionIds, now)
-      const done = `${sessionId}:done`
-      if (!recorded.current.has(done)) {
-        recorded.current.add(done)
-        const result = tally(after, questionMap)
-        const answered = result.correct + result.misses
-        const last = questionMap.get(currentId(session) ?? '')
-        const accent = deck.topics.find((t) => t.id === last?.topicId)?.accent ?? 'ochre'
-        if (session.mode === 'wager' && answered > 0) bank(rewards.record({ type: 'wager', chips: result.chips }, accent), { quiet: true })
-        if (session.mode === 'gauntlet' && answered > 0) bank(rewards.record({ type: 'gauntlet', deckId: deck.id, score: result.correct }, accent), { quiet: true })
-        if (session.mode === 'exam' && answered >= Math.min(5, session.questionIds.length)) bank(rewards.record({ type: 'exam' }, accent), { quiet: true })
-      }
+      const awards = (session.mode === 'exam' && save(after, session.questionIds, now)?.awards) || ledger.awards
+      settle(after, awards)
       dispatch({ type: 'complete', now })
     },
-    [session, save, sessionId, questionMap, deck, bank, rewards.record],
+    [session, save, settle, ledger.awards],
   )
-
-  const { misses, correct: score, chips } = useMemo(() => tally(session, questionMap), [session, questionMap])
 
   const next = useCallback(() => {
     const now = Date.now()

@@ -3,14 +3,15 @@ import { REWARDS_KEY, useLibrary } from '@/app/providers/StudyProvider'
 import { useToast } from '@/components/ui/Toast'
 import { dayKey } from '@/lib/day'
 import { setSoundEnabled } from '@/lib/sound'
-import { getStorage } from '@/lib/storage/db'
-import type { Deck, TopicAccent } from '@/types/deck'
+import { announce, getStorage } from '@/lib/storage/db'
+import type { Deck, Topic } from '@/types/deck'
 import type { Attempt } from '@/types/progress'
 import { INK_COLORS, levelFor } from './model/ink'
+import { describeEvent } from './describe'
 import { buildMemory, workload } from './model/memory'
 import { pickQuests } from './model/quests'
 import type { SealDesign } from './model/seals'
-import { applyActivity, applyAnswers, emptyRewards, pressSeal, readRewards, seedFromHistory, spendRestDays, type Activity, type Outcome, type RewardsState } from './model/state'
+import { applyActivity, applyAnswers, changeGoal, emptyRewards, pressSeal, readRewards, seedFromHistory, spendRestDays, type Activity, type Outcome, type RewardsState } from './model/state'
 
 const INK_CACHE = 'ms-b-ink'
 
@@ -20,7 +21,7 @@ interface RewardsContextValue {
   /** Local calendar day; changes at midnight while the app is open. */
   today: string
   award: (deck: Deck, attempts: Attempt[], run: { length: number; counts: boolean }) => Outcome
-  record: (activity: Activity, accent: TopicAccent) => Outcome
+  record: (activity: Activity, topic: Topic | undefined) => Outcome
   /** Presses the oldest waiting seal; null means the set is complete and ink was paid instead. */
   press: () => SealDesign | null
   setGoal: (goal: number) => void
@@ -51,7 +52,9 @@ export function RewardsProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<RewardsState | null>(null)
   // Several rewards can land in one event, so writes go through a ref that is always current.
   const latest = useRef<RewardsState>(emptyRewards)
-  const loadedEpoch = useRef(0)
+  const [loadedEpoch, setLoadedEpoch] = useState(0)
+  /** Rewards as last read or written. This tab only saves when it has something new, so an idle tab never overwrites a busy one. */
+  const synced = useRef<RewardsState | null>(null)
 
   const commit = useCallback((next: RewardsState) => {
     latest.current = next
@@ -60,12 +63,14 @@ export function RewardsProvider({ children }: { children: ReactNode }) {
 
   // Load, or credit the answers that were there before rewards existed.
   useEffect(() => {
-    if (status !== 'ready' || loadedEpoch.current === storedRewards.epoch) return
-    loadedEpoch.current = storedRewards.epoch
-    commit(readRewards(storedRewards.value) ?? seedFromHistory(decks, attempts))
-  }, [status, storedRewards, decks, attempts, commit])
+    if (status !== 'ready' || loadedEpoch === storedRewards.epoch) return
+    const stored = readRewards(storedRewards.value)
+    synced.current = stored
+    setLoadedEpoch(storedRewards.epoch)
+    commit(stored ?? seedFromHistory(decks, attempts))
+  }, [status, storedRewards, loadedEpoch, decks, attempts, commit])
 
-  const ready = state !== null
+  const ready = state !== null && loadedEpoch === storedRewards.epoch
 
   // A short break costs a rest day, not the streak.
   useEffect(() => {
@@ -99,6 +104,7 @@ export function RewardsProvider({ children }: { children: ReactNode }) {
         openChallenges: deck.challenges.filter((c) => !latest.current.claimed.includes(`lab:${deck.id}:${c.id}`)).length,
         openTraps: deck.traps.filter((t) => !progress?.reviewedTraps.includes(t.id) && !latest.current.claimed.includes(`trap:${deck.id}:${t.id}`)).length,
         gauntletBest: latest.current.records.gauntlet[deck.id] ?? 0,
+        daysStudied: Object.entries(latest.current.days).filter(([day, d]) => day !== today && d.counted).length,
       },
       today,
     )
@@ -108,7 +114,17 @@ export function RewardsProvider({ children }: { children: ReactNode }) {
   // Persist soon after each change, and at once when the page hides.
   useEffect(() => {
     if (!state) return
-    const save = () => void getStorage().then((s) => s.setKV(REWARDS_KEY, latest.current)).catch(() => undefined)
+    const save = () => {
+      const value = latest.current
+      if (value === synced.current) return
+      synced.current = value
+      getStorage()
+        .then((s) => s.setKV(REWARDS_KEY, value))
+        .then(
+          () => announce('rewards'),
+          () => undefined,
+        )
+    }
     const timer = window.setTimeout(save, 250)
     const flush = () => document.visibilityState === 'hidden' && save()
     document.addEventListener('visibilitychange', flush)
@@ -158,8 +174,8 @@ export function RewardsProvider({ children }: { children: ReactNode }) {
 
   const deckSize = deck?.questions.length ?? 0
   const record = useCallback(
-    (activity: Activity, accent: TopicAccent) => {
-      const outcome = applyActivity(latest.current, activity, { now: Date.now(), accent, available: deckSize })
+    (activity: Activity, topic: Topic | undefined) => {
+      const outcome = applyActivity(latest.current, activity, { now: Date.now(), accent: topic?.accent ?? 'ochre', topic: topic?.name, available: deckSize })
       commit(outcome.state)
       return outcome
     },
@@ -168,10 +184,11 @@ export function RewardsProvider({ children }: { children: ReactNode }) {
 
   const press = useCallback(() => {
     const random = () => crypto.getRandomValues(new Uint32Array(1))[0]! / 2 ** 32
-    const { state: next, seal } = pressSeal(latest.current, random, Date.now())
+    const { state: next, seal, events } = pressSeal(latest.current, random, Date.now())
     commit(next)
+    events.forEach((e) => notify(describeEvent(e), 'reward'))
     return seal
-  }, [commit])
+  }, [commit, notify])
 
   const value = useMemo<RewardsContextValue>(
     () => ({
@@ -181,7 +198,11 @@ export function RewardsProvider({ children }: { children: ReactNode }) {
       award,
       record,
       press,
-      setGoal: (goal) => commit({ ...latest.current, goal }),
+      setGoal: (goal) => {
+        const { state: next, events } = changeGoal(latest.current, goal, { now: Date.now(), accent: deck?.topics[0]?.accent ?? 'ochre', available: deckSize })
+        commit(next)
+        events.forEach((e) => notify(describeEvent(e), 'reward'))
+      },
       setInkColor: (id) => {
         const color = INK_COLORS.find((c) => c.id === id)
         if (color && color.level <= levelFor(latest.current.ink).level) commit({ ...latest.current, inkColor: id })
@@ -191,7 +212,7 @@ export function RewardsProvider({ children }: { children: ReactNode }) {
         commit({ ...latest.current, sound: on })
       },
     }),
-    [ready, state, today, award, record, press, commit],
+    [ready, state, today, award, record, press, commit, notify, deck, deckSize],
   )
 
   return <RewardsContext.Provider value={value}>{children}</RewardsContext.Provider>
@@ -205,5 +226,9 @@ export function useRewards() {
 
 /** Holds the app back for the moment between decks and rewards loading, so the first daily set knows what is already done. */
 export function RewardsReady({ children }: { children: ReactNode }) {
-  return useRewards().ready ? children : null
+  const { ready } = useRewards()
+  // Once shown, stay shown: an update from another tab must not end the session on screen.
+  const shown = useRef(false)
+  if (ready) shown.current = true
+  return shown.current ? children : null
 }

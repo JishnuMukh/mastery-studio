@@ -1,16 +1,17 @@
 import { ArrowRight, Check, ClipboardCopy, Minus, RotateCcw, Trophy, X } from 'lucide-react'
 import { motion, useReducedMotion } from 'motion/react'
-import { useMemo } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { useNavigate } from 'react-router'
 import { useStudy } from '@/app/providers/StudyProvider'
 import { TopicEmblem } from '@/components/shared/TopicEmblem'
 import { Button } from '@/components/ui/Button'
 import { useToast } from '@/components/ui/Toast'
 import { useCountUp } from '@/features/rewards/components/InkCounter'
+import { Tomorrow } from '@/features/rewards/components/Tomorrow'
 import { SealPress } from '@/features/rewards/components/SealPress'
 import { describeEvent } from '@/features/rewards/describe'
 import { kindLabel, levelFor, rankFor, type AwardKind } from '@/features/rewards/model/ink'
-import { streakOf } from '@/features/rewards/model/state'
+import { streakOf, type RewardEvent } from '@/features/rewards/model/state'
 import { useRewards } from '@/features/rewards/RewardsProvider'
 import { cn } from '@/lib/cn'
 import { formatClock, formatPercent, pad2 } from '@/lib/format'
@@ -24,12 +25,18 @@ const KIND_ORDER: AwardKind[] = ['nemesis', 'fixed', 'remembered', 'new', 'won-b
 export function SessionSummary() {
   const { deck } = useStudy()
   const { state } = useRewards()
-  const { session, questions, questionMap, goTo, restart, start, score, chips } = useArena()
+  const { session, questions, questionMap, goTo, restart, start, score, chips, ledger } = useArena()
   const navigate = useNavigate()
+  const heading = useRef<HTMLHeadingElement>(null)
+  useEffect(() => {
+    const at = document.activeElement
+    if (!at || at === document.body) heading.current?.focus({ preventScroll: true })
+  }, [])
   const notify = useToast()
   const summary = summarize(session, questionMap, session.completedAt ?? Date.now())
   const skipped = summary.total - summary.answered
   const gauntlet = session.mode === 'gauntlet'
+  const wager = session.mode === 'wager'
   // A gauntlet that ended early never showed its last questions, so they are not part of the result.
   const shownIds = gauntlet ? session.questionIds.filter((id) => responseFor(session, id).checked) : session.questionIds
   const missedIds = shownIds.filter((id) => markFor(responseFor(session, id), questionMap.get(id)) === 'incorrect')
@@ -61,17 +68,17 @@ export function SessionSummary() {
   return (
     <motion.section aria-labelledby="summary-heading" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: [0.25, 1, 0.5, 1] }}>
       <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
-        <h2 id="summary-heading" className="font-serif text-[5rem] leading-[0.85] tracking-[-0.03em] tabular sm:text-[6rem]" style={{ fontVariationSettings: '"opsz" 72' }}>
-          {gauntlet ? score : summary.correct}
-          {gauntlet ? null : <span className="text-ink-faint">/{summary.total}</span>}
-          <span className="sr-only">{gauntlet ? ' answered correctly before the third miss' : ' correct'}</span>
+        <h2 id="summary-heading" ref={heading} tabIndex={-1} className="outline-none font-serif text-[5rem] leading-[0.85] tracking-[-0.03em] tabular sm:text-[6rem]" style={{ fontVariationSettings: '"opsz" 72' }}>
+          {gauntlet ? score : wager ? `${chips > 0 ? '+' : chips < 0 ? '−' : ''}${Math.abs(chips)}` : summary.correct}
+          {gauntlet || wager ? null : <span className="text-ink-faint">/{summary.total}</span>}
+          <span className="sr-only">{gauntlet ? ' answered correctly before the third miss' : wager ? ' chips' : ' correct'}</span>
         </h2>
-        <p className="max-w-[30ch] pb-1 font-serif text-[1.3rem] leading-snug text-ink-muted italic">{verdict({ mode: session.mode, correct: summary.correct, answered: summary.answered, best, score, chips })}</p>
+        <p className="max-w-[30ch] pb-1 font-serif text-[1.3rem] leading-snug text-ink-muted italic">{verdict({ mode: session.mode, correct: summary.correct, answered: summary.answered, best, score, chips, events: ledger.events })}</p>
       </div>
 
       <Earnings />
 
-      {sealWaiting || state.seals.some((s) => s.at >= (session.completedAt ?? Infinity)) ? <SealPress className="mt-6" /> : null}
+      <SealPress className="mt-6" />
 
       <div className="mt-7 flex flex-wrap gap-2">
         {missedIds.length ? (
@@ -101,7 +108,7 @@ export function SessionSummary() {
           gauntlet ? ['Your best', String(best)] : ['Skipped', String(skipped)],
         ].map(([k, v]) => (
           <div key={k} className="border-b border-line py-3">
-            <dt className="text-[13px] text-ink-muted">{k}</dt>
+            <dt className="text-[0.8125rem] text-ink-muted">{k}</dt>
             <dd className="mt-0.5 text-lg font-semibold tabular">{v}</dd>
           </div>
         ))}
@@ -109,7 +116,7 @@ export function SessionSummary() {
 
       {byTopic.length > 1 ? (
         <section className="mt-9" aria-labelledby="by-topic">
-          <h3 id="by-topic" className="text-[15px] font-semibold">
+          <h3 id="by-topic" className="text-[0.9375rem] font-semibold">
             By topic
           </h3>
           <ul className="mt-3 divide-y divide-line border-y border-line">
@@ -130,7 +137,7 @@ export function SessionSummary() {
       ) : null}
 
       <section className="mt-9" aria-labelledby="review-list">
-        <h3 id="review-list" className="text-[15px] font-semibold">
+        <h3 id="review-list" className="text-[0.9375rem] font-semibold">
           Review answers
         </h3>
         <ol className="mt-3 divide-y divide-line border-y border-line">
@@ -142,7 +149,7 @@ export function SessionSummary() {
             return (
               <li key={id}>
                 <button type="button" onClick={() => goTo(i)} className="flex w-full items-center gap-3 py-2.5 text-left transition-colors hover:bg-recessed/60">
-                  <span className="w-7 text-[13px] text-ink-muted tabular">{pad2(i + 1)}</span>
+                  <span className="w-7 text-[0.8125rem] text-ink-muted tabular">{pad2(i + 1)}</span>
                   <span
                     className={cn(
                       'grid size-5 shrink-0 place-items-center rounded-full [&_svg]:size-3',
@@ -163,10 +170,15 @@ export function SessionSummary() {
   )
 }
 
-function verdict({ mode, correct, answered, best, score, chips }: { mode: string; correct: number; answered: number; best: number; score: number; chips: number }) {
+function verdict({ mode, correct, answered, best, score, chips, events }: { mode: string; correct: number; answered: number; best: number; score: number; chips: number; events: RewardEvent[] }) {
   if (!answered) return 'Nothing answered this time.'
-  if (mode === 'gauntlet') return score >= best && score > 0 ? 'Your best run on this deck.' : `Your best is ${best}. Close the gap.`
-  if (mode === 'wager') return chips > 0 ? `You finished ${chips} ${chips === 1 ? 'chip' : 'chips'} up.` : chips === 0 ? 'You broke even.' : `You finished ${-chips} down. “Certain” was costing you.`
+  if (mode === 'gauntlet') {
+    const record = events.find((e) => e.type === 'record' && e.of === 'gauntlet')
+    if (record?.type === 'record') return record.first ? 'Your first run. Now there is a mark to beat.' : 'Your best run on this deck.'
+    if (!best) return 'Three quick misses. It starts easier than it ends, so go again.'
+    return score === best ? `Level with your best, ${best}.` : `Your best is ${best}. Close the gap.`
+  }
+  if (mode === 'wager') return chips > 0 ? `${correct} of ${answered} right, and ${chips} ${chips === 1 ? 'chip' : 'chips'} up.` : chips === 0 ? `${correct} of ${answered} right, and you broke even.` : `${correct} of ${answered} right, but ${-chips} chips down. Claim less when you are unsure.`
   if (correct === answered) return answered > 1 ? 'Every answer right.' : 'Right first time.'
   const rate = correct / answered
   if (rate >= 0.8) return 'Strong. The misses are worth a second look.'
@@ -179,7 +191,7 @@ function MarginNote({ id }: { id: string }) {
   const { ledger } = useArena()
   const award = ledger.awards.find((a) => a.questionId === id)
   const note = award && ({ nemesis: 'Nemesis beaten', fixed: 'Fixed', remembered: 'Remembered', 'won-back': 'Won back' } as Partial<Record<AwardKind, string>>)[award.kind]
-  return note ? <span className={cn('hidden shrink-0 font-serif text-[15px] italic sm:inline', award.kind === 'nemesis' ? 'text-gold-ink' : 'text-pigment')}>{note}</span> : null
+  return note ? <span className={cn('hidden shrink-0 font-serif text-[0.9375rem] italic sm:inline', award.kind === 'nemesis' ? 'text-gold-ink' : 'text-pigment')}>{note}</span> : null
 }
 
 /** The ink receipt: one line per kind of answer, then the total running into the level bar. */
@@ -208,7 +220,7 @@ function Earnings() {
   const shown = useCountUp(total, { from: 0, duration: 0.8, delay: 0.25 })
   const { level, progress, toNext } = levelFor(state.ink)
   const before = levelFor(Math.max(0, state.ink - total))
-  const news = ledger.events.filter((e) => ['level', 'streak', 'rest-day', 'record', 'goal', 'quests'].includes(e.type))
+  const news = ledger.events.filter((e) => ['level', 'streak', 'rest-day', 'record', 'goal', 'quests'].includes(e.type) && !(e.type === 'record' && e.first))
   const { streak } = streakOf(state, Date.now())
   if (!total && !news.length) return null
 
@@ -265,6 +277,7 @@ function Earnings() {
             </li>
           ) : null}
         </ul>
+        {left ? null : <Tomorrow className="mt-4 text-sm text-ink-muted" />}
       </div>
     </section>
   )

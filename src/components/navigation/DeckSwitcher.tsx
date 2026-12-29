@@ -40,7 +40,7 @@ export function DeckSwitcher({ variant = 'block', align = 'start', fullTitle = f
           ))}
         </span>
         <span className="min-w-0 flex-1">
-          <span className="line-clamp-2 block text-[13px] leading-snug font-semibold text-ink" title={deck.title}>
+          <span className="line-clamp-2 block text-[0.8125rem] leading-snug font-semibold text-ink" title={deck.title}>
             {deck.title}
           </span>
           <span className="block truncate text-xs text-ink-muted">{examCountdown(deck.examDate)}</span>
@@ -55,7 +55,7 @@ export function DeckSwitcher({ variant = 'block', align = 'start', fullTitle = f
         type="button"
         aria-label={`Current deck: ${deck.title}. Switch deck`}
         className={cn(
-          'flex min-w-0 items-center gap-2 rounded-md px-2 py-1.5 text-[13px] font-medium text-ink transition-colors hover:bg-recessed data-[state=open]:bg-recessed',
+          'flex min-w-0 items-center gap-2 rounded-md px-2 py-1.5 pointer-coarse:min-h-11 text-[0.8125rem] font-medium text-ink transition-colors hover:bg-recessed data-[state=open]:bg-recessed',
           variant === 'icon' && 'size-9 justify-center px-0',
         )}
       >

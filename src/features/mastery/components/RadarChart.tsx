@@ -77,20 +77,20 @@ export function RadarChart({ topics, target, onPick }: { topics: TopicMastery[];
                 onClick={() => onPick(t.topicId)}
               />
               <circle cx={x} cy={y} r={5} fill="var(--accent)" stroke="var(--surface)" strokeWidth={2} pointerEvents="none" />
-              <text x={lx} y={top} textAnchor={anchor} className="fill-ink text-[12px] font-medium">
+              <text x={lx} y={top} textAnchor={anchor} className="fill-ink text-[0.75rem] font-medium">
                 {lines.map((l, k) => (
                   <tspan key={k} x={lx} dy={k ? 13 : 0}>
                     {l}
                   </tspan>
                 ))}
               </text>
-              <text x={lx} y={top + 15 + (lines.length - 1) * 13} textAnchor={anchor} className="fill-ink-muted font-mono text-[11px]">
+              <text x={lx} y={top + 15 + (lines.length - 1) * 13} textAnchor={anchor} className="fill-ink-muted font-mono text-[0.6875rem]">
                 {formatPercent(t.accuracy)}
               </text>
             </g>
           )
         })}
-        <text x={C + 4} y={C - R * target - 4} className="fill-ink-faint text-[10px]">
+        <text x={C + 4} y={C - R * target - 4} className="fill-ink-faint text-[0.625rem]">
           target
         </text>
       </svg>

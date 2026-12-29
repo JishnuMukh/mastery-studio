@@ -110,7 +110,7 @@ export function TrapSheetView() {
                 aria-pressed={on}
                 onClick={() => update({ topic: t.id === 'all' ? null : t.id })}
                 className={cn(
-                  'inline-flex h-7 items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium transition-colors',
+                  'inline-flex h-7 pointer-coarse:h-11 pointer-coarse:px-3.5 items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium transition-colors',
                   on ? 'border-ink bg-ink text-canvas' : 'border-line text-ink-muted hover:border-line-strong hover:text-ink',
                 )}
               >
@@ -144,7 +144,7 @@ export function TrapSheetView() {
               { value: 'saved', label: 'Bookmarked' },
             ]}
           />
-          <label className="ml-auto inline-flex cursor-pointer items-center gap-2 text-[13px] text-ink-muted select-none">
+          <label className="ml-auto inline-flex cursor-pointer items-center gap-2 text-[0.8125rem] text-ink-muted select-none">
             <input type="checkbox" checked={quick} onChange={(e) => setQuick(e.target.checked)} className="peer sr-only" />
             <span className="relative h-5 w-9 rounded-full bg-recessed-strong transition-colors peer-checked:bg-ink peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus after:absolute after:top-0.5 after:left-0.5 after:size-4 after:rounded-full after:bg-surface-raised after:shadow-sm after:transition-transform peer-checked:after:translate-x-4" aria-hidden />
             Quick revise

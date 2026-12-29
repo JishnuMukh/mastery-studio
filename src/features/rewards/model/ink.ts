@@ -84,7 +84,8 @@ export function scoreAnswer(input: {
   let kind: AwardKind
   if (attempt.elapsedMs < TOO_FAST_MS) kind = 'repeat'
   else if (!before) kind = 'new'
-  else if (!before.lastCorrect) kind = seenToday ? 'won-back' : 'fixed'
+  else if (!before.lastCorrect) // Missing on purpose to win it back again pays nothing extra.
+    kind = before.rightDay === today ? 'repeat' : seenToday ? 'won-back' : 'fixed'
   // A nemesis falls on the second right answer, once a day or more has passed since the first.
   else if (before.dueDay <= today) kind = before.nemesis ? 'nemesis' : 'remembered'
   else kind = seenToday ? 'repeat' : 'early'
@@ -113,7 +114,9 @@ export const levelCost = (level: number) => 100 + 40 * (level - 1)
 export const levelStart = (level: number) => 100 * (level - 1) + 20 * (level - 1) * (level - 2)
 
 export function levelFor(ink: number) {
-  let level = 1
+  // levelStart solved for the level; stored data can hold any number, so never count up to it.
+  let level = Math.max(1, Math.floor(Math.sqrt(4 + ink / 20) - 1))
+  while (level > 1 && ink < levelStart(level)) level--
   while (ink >= levelStart(level + 1)) level++
   const start = levelStart(level)
   const cost = levelCost(level)

@@ -29,7 +29,7 @@ export function TimeSplit({ topics }: { topics: TopicMastery[] }) {
         {topics.map((t) => {
           const topic = topicById(t.topicId)
           return (
-            <li key={t.topicId} className={`accent-${topic?.accent} flex items-center gap-2.5 py-2 text-[13px]`}>
+            <li key={t.topicId} className={`accent-${topic?.accent} flex items-center gap-2.5 py-2 text-[0.8125rem]`}>
               <span className="size-2.5 shrink-0 rounded-[3px] bg-accent" aria-hidden />
               <span className="min-w-0 flex-1 truncate text-ink-muted">{topic?.name}</span>
               <span className="font-medium whitespace-nowrap text-ink tabular">{formatMinutes(t.minutesSpent)}</span>

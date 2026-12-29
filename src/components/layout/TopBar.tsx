@@ -15,11 +15,11 @@ export function TopBar() {
     <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center gap-2 border-b border-line bg-canvas px-3 sm:px-4 lg:px-6">
       <div className="flex min-w-0 flex-1 items-center gap-1.5">
         <BrandMark size={24} className="md:hidden" />
-        <span className="hidden truncate text-[13px] text-ink-muted md:inline">{deck.title}</span>
+        <span className="hidden truncate text-[0.8125rem] text-ink-muted md:inline">{deck.title}</span>
         <span className="hidden px-1 text-ink-faint md:inline" aria-hidden>
           /
         </span>
-        <span className="hidden truncate text-[13px] font-medium text-ink md:inline">{view?.label}</span>
+        <span className="hidden truncate text-[0.8125rem] font-medium text-ink md:inline">{view?.label}</span>
         <div className="min-w-0 md:hidden">
           <DeckSwitcher variant="compact" />
         </div>

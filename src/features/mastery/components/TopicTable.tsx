@@ -47,14 +47,14 @@ export function TopicTable({ snapshot, onPick }: { snapshot: MasterySnapshot; on
                       <div className="h-full rounded-full bg-accent" style={{ width: `${t.accuracy * 100}%` }} />
                       <div className="absolute -top-1 h-3.5 w-px bg-ink-muted" style={{ left: `${snapshot.targetAccuracy * 100}%` }} />
                     </div>
-                    <span className="w-10 font-mono text-[13px] font-medium tabular">{formatPercent(t.accuracy)}</span>
+                    <span className="w-10 font-mono text-[0.8125rem] font-medium tabular">{formatPercent(t.accuracy)}</span>
                     {below ? <span className="sr-only">below target</span> : null}
                   </div>
                 </td>
-                <td className="hidden text-right font-mono text-[13px] text-ink-muted tabular md:table-cell md:py-3">{t.answered}</td>
-                <td className="hidden text-right text-[13px] whitespace-nowrap text-ink-muted tabular md:table-cell md:py-3">{formatMinutes(t.minutesSpent)}</td>
+                <td className="hidden text-right font-mono text-[0.8125rem] text-ink-muted tabular md:table-cell md:py-3">{t.answered}</td>
+                <td className="hidden text-right text-[0.8125rem] whitespace-nowrap text-ink-muted tabular md:table-cell md:py-3">{formatMinutes(t.minutesSpent)}</td>
                 <td className="hidden text-right md:table-cell md:py-3">
-                  <span className={cn('font-mono text-[13px] whitespace-nowrap tabular', slow ? 'text-caution' : 'text-ink-muted')}>{t.avgPaceSec} s</span>
+                  <span className={cn('font-mono text-[0.8125rem] whitespace-nowrap tabular', slow ? 'text-caution' : 'text-ink-muted')}>{t.avgPaceSec} s</span>
                   {slow ? <span className="sr-only">, slower than the {snapshot.targetPaceSec} second target</span> : null}
                 </td>
                 <td className="row-start-1 self-center md:table-cell md:py-3 md:pl-6">

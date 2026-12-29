@@ -18,7 +18,7 @@ export function Sidebar() {
       <aside aria-label="Primary" className="sticky top-0 hidden h-dvh w-[264px] shrink-0 flex-col border-r border-line bg-canvas px-3 pt-4 pb-3 lg:flex">
         <div className="flex items-center gap-2.5 px-2 pb-5">
           <BrandMark size={26} />
-          <span className="text-[15px] font-semibold tracking-[-0.015em]">Mastery Studio</span>
+          <span className="text-[0.9375rem] font-semibold tracking-[-0.015em]">Mastery Studio</span>
         </div>
         <DeckSwitcher />
         <nav aria-label="Main" className="mt-5">

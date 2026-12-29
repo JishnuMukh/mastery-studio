@@ -10,7 +10,7 @@ export const markTone: Record<QuestionMark, string> = {
   incorrect: 'bg-danger',
 }
 
-const markLabel: Record<QuestionMark, string> = {
+export const markLabel: Record<QuestionMark, string> = {
   unanswered: 'not answered',
   selected: 'answered',
   correct: 'correct',
@@ -37,7 +37,13 @@ export function ProgressRuler({ className }: { className?: string }) {
 
   return (
     <div className={cn('min-w-0', className)}>
-      <ol className="flex h-4 items-center gap-[3px]" aria-label="Question progress">
+      {/* On phones the ticks are too small to press, so they only show the marks. */}
+      <div className="flex h-4 items-center gap-[3px] sm:hidden" role="img" aria-label={`Question ${Math.min(session.index + 1, total)} of ${total}`}>
+        {session.questionIds.map((id, i) => (
+          <span key={id} className={cn('min-w-0 flex-1 rounded-full', i === session.index && !done ? 'h-3 bg-ink' : cn('h-1.5', markTone[markFor(responseFor(session, id), questionMap.get(id))]))} />
+        ))}
+      </div>
+      <ol className="hidden h-4 items-center gap-[3px] sm:flex" aria-label="Question progress">
         {session.questionIds.map((id, i) => {
           const mark = markFor(responseFor(session, id), questionMap.get(id))
           const current = i === session.index && !done

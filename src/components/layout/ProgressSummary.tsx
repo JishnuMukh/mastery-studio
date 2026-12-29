@@ -13,8 +13,8 @@ export function ProgressSummary() {
   const goal = Math.min(state.goal, Math.max(deck.questions.length, 1))
   const answers = state.days[today]?.answers ?? 0
   return (
-    <Link to="/today" aria-label="Progress today" className="block space-y-3 rounded-lg border border-line bg-surface p-3.5 transition-colors hover:border-line-strong">
-      <p className="flex items-baseline justify-between text-[13px]">
+    <Link to="/today" className="block space-y-3 rounded-lg border border-line bg-surface p-3.5 transition-colors hover:border-line-strong">
+      <p className="flex items-baseline justify-between text-[0.8125rem]">
         <span className="font-medium">{answers >= goal ? 'Goal reached' : 'Today'}</span>
         <span className="text-ink-muted tabular">
           {answers} of {goal}
@@ -22,7 +22,7 @@ export function ProgressSummary() {
       </p>
       <TallyMarks value={answers} goal={goal} height={20} className="gap-x-2.5 gap-y-1.5 text-pigment" />
       <div className="border-t border-line pt-3">
-        <p className="mb-2 text-[13px] text-ink-muted">{streak ? `${streak}-day streak` : 'No streak yet'}</p>
+        <p className="mb-2 text-[0.8125rem] text-ink-muted">{streak ? `${streak}-day streak` : 'No streak yet'}</p>
         <StreakWeek compact />
       </div>
     </Link>

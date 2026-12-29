@@ -32,7 +32,7 @@ export function StreakWeek({ className, compact }: { className?: string; compact
               </span>
             </span>
             {compact ? null : (
-              <span className={cn('text-[11px]', isToday ? 'font-semibold text-ink' : 'text-ink-muted')} aria-hidden>
+              <span className={cn('text-[0.6875rem]', isToday ? 'font-semibold text-ink' : 'text-ink-muted')} aria-hidden>
                 {weekday.format(toDate(day))}
               </span>
             )}

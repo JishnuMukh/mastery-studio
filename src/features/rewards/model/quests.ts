@@ -7,9 +7,13 @@ export interface Quest {
   kind: QuestKind
   target: number
 }
-export const QUEST_INK = 25
 
-/** What the open deck can offer today, so a quest is never impossible. */
+/** Quests that need a whole game or a written answer pay more than ones the daily set finishes for you. */
+export const questInk = (q: Quest) => ({ due: 25, fix: 25, run: 20, topics: 15, new: 20, wager: 35, gauntlet: 40, exam: 50, lab: 40, trap: 15 })[q.kind]
+/** Until this many days of study, only quests a first-timer can finish without learning a new game. */
+const SETTLED_IN = 3
+
+/** What the open deck can offer today. Targets stay below it, so a miss or two never puts a quest out of reach. */
 export interface QuestSupply {
   questions: number
   due: number
@@ -19,23 +23,33 @@ export interface QuestSupply {
   openChallenges: number
   openTraps: number
   gauntletBest: number
+  /** Days studied before today. */
+  daysStudied: number
 }
 
 export function pickQuests(supply: QuestSupply, day: string): Quest[] {
+  const settled = supply.daysStudied >= SETTLED_IN
+  /** Finished by simply doing the daily set. */
+  const daily: Quest[] = []
   const pool: Quest[] = []
   // Reviews and slips come first when there are any: they are worth the most.
   const priority: Quest[] = []
   if (supply.slipped >= 2) priority.push({ kind: 'fix', target: Math.min(supply.slipped, 3) })
-  if (supply.due >= 3) priority.push({ kind: 'due', target: Math.min(supply.due, 8) })
-  if (supply.questions >= 8) pool.push({ kind: 'run', target: 6 })
-  if (supply.topics >= 3) pool.push({ kind: 'topics', target: 3 })
-  if (supply.fresh >= 5) pool.push({ kind: 'new', target: 5 })
-  if (supply.questions >= 5) pool.push({ kind: 'wager', target: 1 }, { kind: 'exam', target: 1 })
-  if (supply.questions >= 12) pool.push({ kind: 'gauntlet', target: Math.min(Math.max(8, supply.gauntletBest), supply.questions) })
-  if (supply.openChallenges) pool.push({ kind: 'lab', target: 1 })
+  if (supply.due >= 4) priority.push({ kind: 'due', target: Math.min(Math.floor(supply.due * 0.6), 8) })
+  if (supply.questions >= 8) daily.push({ kind: 'run', target: settled ? 6 : 3 })
+  if (supply.topics >= 3) daily.push({ kind: 'topics', target: 3 })
+  if (supply.fresh >= 8) daily.push({ kind: 'new', target: 5 })
+  if (supply.questions >= 5) pool.push({ kind: 'wager', target: 1 })
+  if (settled && supply.questions >= 5) pool.push({ kind: 'exam', target: 1 })
+  if (settled && supply.questions >= 12) pool.push({ kind: 'gauntlet', target: Math.min(Math.max(8, supply.gauntletBest), supply.questions) })
+  if (settled && supply.openChallenges) pool.push({ kind: 'lab', target: 1 })
   if (supply.openTraps >= 2) pool.push({ kind: 'trap', target: 2 })
-  const picked = [...priority, ...shuffle(pool, seededRandom(`quests|${day}`))].slice(0, 3)
-  return picked
+  const random = seededRandom(`quests|${day}`)
+  const [easy, ...others] = shuffle(daily, random)
+  // One quest always falls out of the daily set, so finishing it is never for nothing.
+  const sure = priority.length || !easy ? [] : [easy]
+  const rest = shuffle([...pool, ...(sure.length || !easy ? others : [easy, ...others])], random)
+  return [...priority, ...sure, ...rest].slice(0, 3)
 }
 
 export function questProgress(q: Quest, log: DayLog | undefined): number {

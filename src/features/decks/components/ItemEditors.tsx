@@ -152,7 +152,7 @@ function ListShell<T>({ deck, items, noun, emptyHint, text, meta, onAdd, onEdit,
               <li key={id(item)} className={cn('flex items-start gap-3 px-3 py-2.5', topic && `accent-${topic.accent}`)}>
                 {topic ? <TopicEmblem topic={topic} size={22} className="mt-0.5" /> : null}
                 <button type="button" onClick={() => onEdit(item)} className="min-w-0 flex-1 text-left">
-                  <span className="line-clamp-2 text-[13px] font-medium text-ink">{text(item)}</span>
+                  <span className="line-clamp-2 text-[0.8125rem] font-medium text-ink">{text(item)}</span>
                   <span className="block truncate text-xs text-ink-muted">{meta(item)}</span>
                 </button>
                 <span className="flex shrink-0 items-center">
@@ -184,10 +184,10 @@ function FormShell({ title, onCancel, onSubmit, error, children }: { title: stri
       className="space-y-4"
       noValidate
     >
-      <h3 className="text-[14px] font-semibold">{title}</h3>
+      <h3 className="text-[0.875rem] font-semibold">{title}</h3>
       {children}
       {error ? (
-        <p role="alert" className="rounded-lg border border-danger-line bg-danger-soft px-3 py-2 text-[13px] text-danger">
+        <p role="alert" className="rounded-lg border border-danger-line bg-danger-soft px-3 py-2 text-[0.8125rem] text-danger">
           {error}
         </p>
       ) : null}
@@ -280,7 +280,7 @@ function QuestionForm({ deck, question, onClose }: { deck: Deck; question: Quest
       <Field label="Question">{(p) => <TextArea {...p} value={prompt} onChange={(e) => setPrompt(e.target.value)} rows={3} placeholder="What do you want to ask?" />}</Field>
 
       <fieldset className="space-y-2">
-        <legend className="mb-1.5 text-[13px] font-medium">Options</legend>
+        <legend className="mb-1.5 text-[0.8125rem] font-medium">Options</legend>
         <p className="-mt-1 text-xs text-ink-muted">Select the correct one. Empty options are left out.</p>
         {options.map((o, i) => (
           <div key={i} className="flex items-center gap-2">
@@ -348,7 +348,7 @@ function QuestionForm({ deck, question, onClose }: { deck: Deck; question: Quest
         <div className="space-y-3">
           {contextKind === 'code' ? <Field label="Language">{(p) => <TextInput {...p} value={contextLang} onChange={(e) => setContextLang(e.target.value)} className="max-w-48" />}</Field> : null}
           <Field label={contextKind === 'code' ? 'Code' : 'Lines'} hint={contextKind === 'formula' ? 'One line per row, e.g. an equation or a data point.' : undefined}>
-            {(p) => <TextArea {...p} value={contextText} onChange={(e) => setContextText(e.target.value)} rows={5} spellCheck={false} className="font-mono text-[12.5px]" />}
+            {(p) => <TextArea {...p} value={contextText} onChange={(e) => setContextText(e.target.value)} rows={5} spellCheck={false} className="font-mono text-[0.78125rem]" />}
           </Field>
         </div>
       ) : null}
@@ -396,7 +396,7 @@ function ChallengeForm({ deck, challenge, onClose }: { deck: Deck; challenge: Ch
   const [expected, setExpected] = useState(challenge?.expected ?? '')
   const [error, setError] = useState<string | null>(null)
   const split = (s: string) => s.split('\n').map((l) => l.replace(/^\s*[-*•]\s+/, '').trim()).filter(Boolean)
-  const mono = kind === 'code' ? 'font-mono text-[12.5px]' : ''
+  const mono = kind === 'code' ? 'font-mono text-[0.78125rem]' : ''
 
   function submit() {
     if (!title.trim()) return setError('Give the challenge a title.')

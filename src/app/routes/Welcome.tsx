@@ -31,7 +31,7 @@ export function Welcome() {
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="flex items-center justify-between px-5 py-4 sm:px-8">
-        <span className="flex items-center gap-2.5 text-[15px] font-semibold tracking-[-0.01em]">
+        <span className="flex items-center gap-2.5 text-[0.9375rem] font-semibold tracking-[-0.01em]">
           <BrandMark size={26} />
           Mastery Studio
         </span>
@@ -42,7 +42,7 @@ export function Welcome() {
           <h1 className="font-serif text-[2.6rem] leading-[1.05] tracking-[-0.02em] text-balance sm:text-[3.4rem]" style={{ fontVariationSettings: '"opsz" 72' }}>
             Practise for any exam, <span className="text-ink-muted italic">with your own material.</span>
           </h1>
-          <p className="mt-4 max-w-[46ch] text-[15px] text-ink-muted">
+          <p className="mt-4 max-w-[46ch] text-[0.9375rem] text-ink-muted">
             Add a deck of questions for whatever you&rsquo;re studying. Mastery Studio tracks what you get right, how fast you are and which topics need work.
           </p>
           <ul className="mt-8 space-y-2.5">
@@ -59,8 +59,8 @@ export function Welcome() {
                 >
                   <Icon className={primary ? 'size-5 shrink-0' : 'size-5 shrink-0 text-ink-muted group-hover:text-ink'} aria-hidden />
                   <span className="min-w-0">
-                    <span className="block text-[15px] font-semibold">{title}</span>
-                    <span className={primary ? 'block text-[13px] opacity-75' : 'block text-[13px] text-ink-muted'}>{body}</span>
+                    <span className="block text-[0.9375rem] font-semibold">{title}</span>
+                    <span className={primary ? 'block text-[0.8125rem] opacity-75' : 'block text-[0.8125rem] text-ink-muted'}>{body}</span>
                   </span>
                 </button>
               </li>
@@ -78,11 +78,11 @@ export function Welcome() {
           animate={{ opacity: 1, y: 0, transition: { delay: 0.08, duration: 0.35, ease: [0.25, 1, 0.5, 1] } }}
           className="hidden overflow-hidden rounded-xl border border-editor-line bg-editor text-editor-ink shadow-pop sm:block"
         >
-          <figcaption className="flex items-center justify-between border-b border-editor-line bg-editor-gutter px-4 py-2 text-[11.5px] text-editor-faint">
+          <figcaption className="flex items-center justify-between border-b border-editor-line bg-editor-gutter px-4 py-2 text-[0.71875rem] text-editor-faint">
             <span className="font-medium text-editor-ink">deck.md</span>
             <span>A whole deck can be this short</span>
           </figcaption>
-          <pre className="overflow-x-auto px-4 py-4 font-mono text-[12.5px] leading-[1.75] whitespace-pre-wrap">
+          <pre className="overflow-x-auto px-4 py-4 font-mono text-[0.78125rem] leading-[1.75] whitespace-pre-wrap">
             {SAMPLE.split('\n').map((line, i) => (
               <span key={i} className={line.startsWith('#') ? 'block text-[oklch(0.82_0.12_78)]' : line.includes('[x]') ? 'block text-[oklch(0.8_0.12_150)]' : 'block'}>
                 {line || ' '}

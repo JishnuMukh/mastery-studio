@@ -17,7 +17,7 @@ export function RecentSessions({ sessions, target }: { sessions: SessionRecord[]
   return (
     <div>
       <div className="flex items-start justify-between gap-4">
-        <p className="text-[13px] text-ink-muted">
+        <p className="text-[0.8125rem] text-ink-muted">
           Accuracy moved from <span className="font-medium text-ink tabular">{formatPercent(first)}</span> to{' '}
           <span className="font-medium text-ink tabular">{formatPercent(last)}</span> over {sessions.length} sessions.
         </p>
@@ -26,7 +26,7 @@ export function RecentSessions({ sessions, target }: { sessions: SessionRecord[]
         </Button>
       </div>
       {asTable ? (
-        <table className="mt-4 w-full text-[13px]">
+        <table className="mt-4 w-full text-[0.8125rem]">
           <thead className="border-b border-line text-left text-xs text-ink-muted">
             <tr>
               <th className="py-2 font-medium">Date</th>
@@ -50,7 +50,7 @@ export function RecentSessions({ sessions, target }: { sessions: SessionRecord[]
         <div ref={ref} className="relative mt-5">
           <div className="relative flex items-end gap-1.5 border-b border-line-strong sm:gap-2.5" style={{ height: H }}>
             <div className="pointer-events-none absolute inset-x-0 border-t border-dashed border-ink-faint" style={{ bottom: target * H }} aria-hidden>
-              <span className="absolute -top-4 right-0 text-[10px] text-ink-faint">target {formatPercent(target)}</span>
+              <span className="absolute -top-4 right-0 text-[0.625rem] text-ink-faint">target {formatPercent(target)}</span>
             </div>
             {sessions.map((s) => (
               <button
@@ -70,7 +70,7 @@ export function RecentSessions({ sessions, target }: { sessions: SessionRecord[]
               </button>
             ))}
           </div>
-          <div className="mt-1.5 flex justify-between text-[11px] text-ink-faint tabular">
+          <div className="mt-1.5 flex justify-between text-[0.6875rem] text-ink-faint tabular">
             <span>{formatShortDate(sessions[0]!.date)}</span>
             <span>{formatShortDate(sessions.at(-1)!.date)}</span>
           </div>

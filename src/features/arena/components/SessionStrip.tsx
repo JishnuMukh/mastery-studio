@@ -20,7 +20,7 @@ export function SessionStrip() {
 
   return (
     <div className="sticky top-14 z-10 border-b border-line bg-canvas">
-      <div className="mx-auto flex h-14 max-w-[76rem] items-center gap-4 px-4 sm:gap-6 lg:px-10">
+      <div className="mx-auto flex h-14 max-w-[76rem] items-center gap-2.5 px-4 sm:gap-6 lg:px-10">
         <p className="shrink-0 font-mono text-sm tabular" aria-live="polite">
           {done ? (
             <span className="font-sans font-medium">Session complete</span>
@@ -32,7 +32,7 @@ export function SessionStrip() {
             </>
           )}
         </p>
-        <ProgressRuler className="flex-1" />
+        <ProgressRuler className={cn('flex-1', session.mode === 'gauntlet' && 'invisible sm:visible')} />
         {session.mode === 'gauntlet' ? <Strikes /> : session.mode === 'wager' ? <ChipCount /> : null}
         {done ? null : <RunMeter />}
         {done ? null : (

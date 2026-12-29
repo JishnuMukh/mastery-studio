@@ -2,10 +2,10 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { dayKey, shiftDay } from '@/lib/day'
 import { levelFor, levelStart, runAfterMiss, scoreAnswer } from '@/features/rewards/model/ink'
-import { buildDailySet, buildGauntlet, buildMemory, interleave, stateOf } from '@/features/rewards/model/memory'
+import { buildDailySet, buildGauntlet, buildMemory, comingTomorrow, interleave, stateOf } from '@/features/rewards/model/memory'
 import { pickQuests, questProgress } from '@/features/rewards/model/quests'
 import { drawSeal, rollSeal, SEALS, type EarnedSeal } from '@/features/rewards/model/seals'
-import { applyActivity, applyAnswers, emptyDay, emptyRewards, pressSeal, readRewards, seedFromHistory, spendRestDays, streakOf, type RewardsState } from '@/features/rewards/model/state'
+import { applyActivity, applyAnswers, changeGoal, emptyDay, emptyRewards, pressSeal, readRewards, seedFromHistory, spendRestDays, streakOf, type RewardsState } from '@/features/rewards/model/state'
 import type { Deck } from '@/types/deck'
 import type { Attempt } from '@/types/progress'
 
@@ -128,7 +128,7 @@ test('streak: every seventh day earns a rest day, up to two', () => {
 })
 
 test('quests: feasible, stable for the day, paid once', () => {
-  const supply = { questions: 24, due: 0, slipped: 3, fresh: 20, topics: 3, openChallenges: 0, openTraps: 0, gauntletBest: 0 }
+  const supply = { questions: 24, due: 0, slipped: 3, fresh: 20, topics: 3, openChallenges: 0, openTraps: 0, gauntletBest: 0, daysStudied: 5 }
   const quests = pickQuests(supply, '2027-03-01')
   assert.equal(quests.length, 3)
   assert.deepEqual(quests, pickQuests(supply, '2027-03-01'))
@@ -211,4 +211,71 @@ test('history from version A is credited', () => {
   const state = seedFromHistory([deck], [at('q0', true, T0 - DAY), at('q1', false, T0 - DAY), at('q1', true, T0)])
   assert.equal(state.ink, 10 + 2 + 20)
   assert.equal(streakOf(state, T0).streak, 2)
+})
+
+test('missing on purpose to win a question back does not pay twice', () => {
+  const loop = Array.from({ length: 6 }, (_, i) => at('q0', i % 2 === 1, T0 + i * 1000))
+  const { awards } = play(emptyRewards, [], loop)
+  assert.deepEqual(awards.map((a) => a.kind), ['miss', 'won-back', 'miss', 'repeat', 'miss', 'repeat'])
+  assert.equal(awards[2]!.total + awards[4]!.total, 0)
+})
+
+test('coming back mid-day still reaches the goal', () => {
+  const { state, history } = play(emptyRewards, [], deck.questions.slice(0, 6).map((q, i) => at(q.id, i > 3, T0 + i * 1000)))
+  const set = buildDailySet(deck, history, { size: 4, now: T0 + 60_000 })
+  const after = play(state, history, set.ids.map((id, i) => at(id, true, T0 + 60_000 + i * 1000)))
+  assert.equal(after.state.days[dayKey(T0)]!.answers, 10)
+  assert.equal(after.state.days[dayKey(T0)]!.goalMet, true)
+})
+
+test('lowering the goal below what is done earns the seal', () => {
+  const { state } = play(emptyRewards, [], deck.questions.slice(0, 6).map((q, i) => at(q.id, true, T0 + i * 1000)))
+  const { state: next, events } = changeGoal(state, 5, { now: T0 + 10_000, accent: 'moss', available: 24 })
+  assert.equal(events.filter((e) => e.type === 'goal').length, 1)
+  assert.equal(next.pending.length, state.pending.length + 1)
+  assert.equal(state.goal, 10)
+})
+
+test('a spare seal turned into ink can still reach a level', () => {
+  const seals = SEALS.map((s) => ({ id: s.id, at: 0, reason: 'goal' as const, accent: 'moss' as const }))
+  const { state, events } = pressSeal({ ...emptyRewards, ink: levelStart(3) - 1, seals, pending: [{ reason: 'goal', at: 0, accent: 'moss' }] }, () => 0.5, T0)
+  assert.equal(levelFor(state.ink).level, 3)
+  assert.equal(events.filter((e) => e.type === 'level').length, 1)
+})
+
+test('absurd stored numbers load at once and keep every waiting seal', () => {
+  const pending = Array.from({ length: 80 }, () => ({ reason: 'goal', at: T0, accent: 'moss', topic: 'Cells' }))
+  const read = readRewards({ version: 1, ink: 1e300, pending })!
+  assert.ok(Number.isFinite(levelFor(read.ink).level))
+  assert.deepEqual(read.pending[79], pending[79])
+  for (const level of [1, 2, 3, 17, 400]) assert.deepEqual([levelFor(levelStart(level)).level, levelFor(levelStart(level + 1) - 1).level], [level, level])
+})
+
+test('quests: first days stay simple, and one always comes with the daily set', () => {
+  const supply = { questions: 24, due: 0, slipped: 0, fresh: 24, topics: 3, openChallenges: 2, openTraps: 3, gauntletBest: 0, daysStudied: 0 }
+  for (let d = 1; d <= 28; d++) {
+    const day = `2027-02-${String(d).padStart(2, '0')}`
+    const first = pickQuests(supply, day)
+    assert.equal(first.length, 3)
+    assert.ok(first.every((q) => !['exam', 'gauntlet', 'lab'].includes(q.kind)))
+    assert.ok(['run', 'topics', 'new'].includes(first[0]!.kind))
+    assert.ok(['run', 'topics', 'new'].includes(pickQuests({ ...supply, daysStudied: 9 }, day)[0]!.kind))
+  }
+  // Missing one or two of what is due must not put the quest out of reach.
+  assert.equal(pickQuests({ ...supply, due: 5 }, 'x').find((q) => q.kind === 'due')!.target, 3)
+})
+
+test('a seal remembers what was being studied', () => {
+  const { state } = play(emptyRewards, [], deck.questions.slice(0, 10).map((q, i) => at(q.id, true, T0 + i * 1000)))
+  const goal = state.pending.find((p) => p.reason === 'goal')!
+  assert.equal(goal.topic, 'a')
+  const pressed = pressSeal({ ...state, pending: [goal] }, () => 0.5, T0).state
+  assert.equal(readRewards(JSON.parse(JSON.stringify(pressed)))!.seals[0]!.topic, 'a')
+})
+
+test('tomorrow counts what the schedule brings back', () => {
+  const history = [at('q0', true, T0), at('q1', false, T0), at('q2', true, T0 - 9 * DAY), at('q2', true, T0 - 8 * DAY), at('q2', true, T0)]
+  assert.deepEqual(comingTomorrow(deck, buildMemory(deck, history), T0), { count: 2, nemeses: 0 })
+  const nemesis = [0, 1, 2].map((i) => at('q3', false, T0 - DAY + i * 1000)).concat(at('q3', true, T0))
+  assert.deepEqual(comingTomorrow(deck, buildMemory(deck, nemesis), T0), { count: 1, nemeses: 1 })
 })

@@ -64,8 +64,8 @@ function SnapshotSummary({ snapshot, heading }: { snapshot: BackupSnapshot; head
   ]
   return (
     <section aria-label={heading} className="rounded-lg border border-line">
-      <h3 className="border-b border-line px-3.5 py-2 text-[13px] font-semibold">{heading}</h3>
-      <dl className="divide-y divide-line text-[13px]">
+      <h3 className="border-b border-line px-3.5 py-2 text-[0.8125rem] font-semibold">{heading}</h3>
+      <dl className="divide-y divide-line text-[0.8125rem]">
         {rows.map(([k, v]) => (
           <div key={k} className="flex justify-between gap-4 px-3.5 py-2">
             <dt className="shrink-0 text-ink-muted">{k}</dt>
@@ -104,7 +104,7 @@ function RestoreBlock({ result, onDone }: { result: ParseResult | null; onDone: 
   if (!result) return null
   if (!result.ok) {
     return (
-      <p role="alert" className="rounded-lg border border-danger-line bg-danger-soft px-3.5 py-2.5 text-[13px] text-danger">
+      <p role="alert" className="rounded-lg border border-danger-line bg-danger-soft px-3.5 py-2.5 text-[0.8125rem] text-danger">
         {result.error}
       </p>
     )
@@ -130,7 +130,7 @@ function RestoreBlock({ result, onDone }: { result: ParseResult | null; onDone: 
       {confirming || !hasData ? (
         <div className={cn('space-y-3', hasData && 'rounded-lg border border-danger-line bg-danger-soft p-3.5')}>
           {hasData ? (
-            <p className="text-[13px] text-ink">
+            <p className="text-[0.8125rem] text-ink">
               Restoring replaces the {plural(decks.length, 'deck')} and {plural(attempts.length, 'answer')} currently in this browser. This can&rsquo;t be undone, so export a backup of this browser first if you need it.
             </p>
           ) : null}
@@ -232,12 +232,12 @@ function CodePanel({ onDone }: { onDone: () => void }) {
   return (
     <div className="space-y-5">
       <section className="space-y-2.5">
-        <h3 className="text-[13px] font-semibold">Your backup code</h3>
+        <h3 className="text-[0.8125rem] font-semibold">Your backup code</h3>
         <p className="text-sm text-ink-muted">
           A compressed copy of everything, as text. Paste it on another device to move your decks and progress.{' '}
           {code ? <span className="whitespace-nowrap">({Math.ceil(code.length / 1000)}k characters)</span> : null}
         </p>
-        <output className="block max-h-32 overflow-y-auto rounded-lg border border-line bg-recessed px-3 py-2.5 font-mono text-[12px] leading-relaxed break-all text-ink-muted" translate="no">
+        <output className="block max-h-32 overflow-y-auto rounded-lg border border-line bg-recessed px-3 py-2.5 font-mono text-[0.75rem] leading-relaxed break-all text-ink-muted" translate="no">
           {code ?? 'Preparing…'}
         </output>
         <Button onClick={copy} variant="primary" disabled={!code}>
@@ -246,7 +246,7 @@ function CodePanel({ onDone }: { onDone: () => void }) {
         </Button>
       </section>
       <section className="space-y-2.5 border-t border-line pt-5">
-        <label htmlFor={pasteId} className="block text-[13px] font-semibold">
+        <label htmlFor={pasteId} className="block text-[0.8125rem] font-semibold">
           Restore from a code
         </label>
         <textarea
@@ -259,7 +259,7 @@ function CodePanel({ onDone }: { onDone: () => void }) {
           spellCheck={false}
           autoComplete="off"
           className={cn(
-            'block w-full resize-y rounded-lg border border-line bg-recessed px-3 py-2.5 font-mono text-[12px] text-ink placeholder:text-ink-faint',
+            'block w-full resize-y rounded-lg border border-line bg-recessed px-3 py-2.5 font-mono text-[0.75rem] text-ink placeholder:text-ink-faint',
             'focus-visible:border-focus focus-visible:outline-none',
           )}
         />

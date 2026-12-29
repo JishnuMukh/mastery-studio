@@ -12,7 +12,7 @@ export function MobileNav() {
             <NavLink
               to={item.to}
               className={({ isActive }) =>
-                cn('flex h-15 flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors', isActive ? 'text-ink' : 'text-ink-muted')
+                cn('flex h-15 flex-col items-center justify-center gap-1 text-[0.6875rem] font-medium transition-colors', isActive ? 'text-ink' : 'text-ink-muted')
               }
             >
               {({ isActive }) => (

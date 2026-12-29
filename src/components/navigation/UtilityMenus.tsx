@@ -23,7 +23,7 @@ export function CommandTrigger({ compact }: { compact?: boolean }) {
       type="button"
       onClick={() => setOpen(true)}
       aria-keyshortcuts="Meta+K Control+K"
-      className="flex h-9 w-full max-w-64 items-center gap-2.5 rounded-md border border-line bg-recessed pr-1.5 pl-3 text-[13px] text-ink-faint transition-colors hover:border-line-strong hover:text-ink-muted"
+      className="flex h-9 w-full max-w-64 items-center gap-2.5 rounded-md border border-line bg-recessed pr-1.5 pl-3 text-[0.8125rem] text-ink-faint transition-colors hover:border-line-strong hover:text-ink-muted"
     >
       <Search className="size-4" aria-hidden />
       <span className="flex-1 text-left">Search or run a command…</span>

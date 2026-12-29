@@ -1,4 +1,4 @@
-import { Check, EyeOff, Undo2, X } from 'lucide-react'
+import { Check, Strikethrough, Undo2, X } from 'lucide-react'
 import { motion } from 'motion/react'
 import { useRef, type KeyboardEvent } from 'react'
 import { cn } from '@/lib/cn'
@@ -81,7 +81,7 @@ export function AnswerOptions({ question, response, onSelect, onStrike, labelled
             initial={{ opacity: 0, y: 4 }}
             animate={{ opacity: 1, y: 0, transition: { delay: 0.03 * i, duration: 0.2 } }}
             className={cn(
-              'group relative isolate flex min-h-14 w-full items-center gap-3.5 overflow-hidden rounded-[10px] border px-3.5 py-3 text-left transition-[border-color,background-color,box-shadow,opacity] duration-150 sm:px-4',
+              'group relative isolate flex min-h-14 scroll-mt-32 scroll-mb-36 md:scroll-mb-24 w-full items-center gap-3.5 overflow-hidden rounded-[10px] border px-3.5 py-3 text-left transition-[border-color,background-color,box-shadow,opacity] duration-150 sm:px-4',
               rowTone[state],
               locked ? 'cursor-default' : 'pr-14 sm:pr-14',
               struck && 'border-dashed bg-transparent',
@@ -93,12 +93,12 @@ export function AnswerOptions({ question, response, onSelect, onStrike, labelled
               initial={state === 'selected' || state === 'correct' || state === 'incorrect' ? { scale: 0.7 } : false}
               animate={{ scale: 1 }}
               transition={{ type: 'spring', stiffness: 600, damping: 24 }}
-              className={cn('grid size-7 shrink-0 place-items-center rounded-md border font-mono text-[13px] font-semibold transition-colors', capTone[state])}
+              className={cn('grid size-7 shrink-0 place-items-center rounded-md border font-mono text-[0.8125rem] font-semibold transition-colors', capTone[state])}
               aria-hidden
             >
               {state === 'correct' || state === 'missed' ? <Check className="size-4" /> : state === 'incorrect' ? <X className="size-4" /> : i + 1}
             </motion.span>
-            <span className={cn('min-w-0 flex-1 text-[15px] leading-snug text-ink sm:text-base', struck && 'text-ink-muted line-through decoration-ink-faint')}>{typeset(text)}</span>
+            <span className={cn('min-w-0 flex-1 text-[0.9375rem] leading-snug text-ink sm:text-base', struck && 'text-ink-muted line-through decoration-ink-faint')}>{typeset(text)}</span>
             {state === 'missed' ? <span className="shrink-0 text-xs font-medium text-success">Correct answer</span> : null}
             {state === 'incorrect' ? <span className="shrink-0 text-xs font-medium text-danger">Your answer</span> : null}
           </motion.button>
@@ -110,9 +110,9 @@ export function AnswerOptions({ question, response, onSelect, onStrike, labelled
               aria-keyshortcuts={`Shift+${i + 1}`}
               title={struck ? `Bring back (Shift ${i + 1})` : `Cross out (Shift ${i + 1})`}
               onClick={() => onStrike(i)}
-              className="absolute top-1/2 right-2 grid size-10 -translate-y-1/2 place-items-center rounded-md text-ink-faint transition-[opacity,color] group-hover/row:opacity-100 hover:text-ink focus-visible:opacity-100 pointer-fine:opacity-0"
+              className="absolute top-1/2 right-1.5 grid size-11 -translate-y-1/2 place-items-center rounded-md text-ink-faint transition-[opacity,color] group-hover/row:opacity-100 hover:text-ink focus-visible:opacity-100 pointer-fine:opacity-0"
             >
-              {struck ? <Undo2 className="size-4" aria-hidden /> : <EyeOff className="size-4" aria-hidden />}
+              {struck ? <Undo2 className="size-4" aria-hidden /> : <Strikethrough className="size-4" aria-hidden />}
             </button>
           )}
           </div>

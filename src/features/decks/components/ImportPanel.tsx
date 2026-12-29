@@ -96,13 +96,13 @@ export function ImportPanel({ mode, target, onDone }: { mode: 'new' | 'merge'; t
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <label htmlFor={textId} className="text-[13px] font-medium">
+        <label htmlFor={textId} className="text-[0.8125rem] font-medium">
           {mode === 'merge' ? 'Paste questions, challenges or traps to add' : 'Paste a deck in Markdown or JSON'}
         </label>
         <div className="flex flex-wrap gap-1.5">
           <label
             htmlFor={fileId}
-            className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border border-line bg-surface px-2.5 text-[13px] font-medium transition-colors focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus hover:border-line-strong"
+            className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border border-line bg-surface px-2.5 text-[0.8125rem] font-medium transition-colors focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus hover:border-line-strong"
           >
             <Upload className="size-4" aria-hidden />
             Choose file
@@ -122,7 +122,7 @@ export function ImportPanel({ mode, target, onDone }: { mode: 'new' | 'merge'; t
         rows={11}
         spellCheck={false}
         placeholder={'# My course\n\n## A topic\n\n### A question?\n- [x] The right answer\n- [ ] A wrong answer\nExplanation: Why.'}
-        className="font-mono text-[12.5px]"
+        className="font-mono text-[0.78125rem]"
       />
       {fileName ? <p className="-mt-2 text-xs text-ink-muted">Loaded {fileName}. Nothing is uploaded; files stay in this browser.</p> : null}
       {fileError ? (
@@ -133,10 +133,10 @@ export function ImportPanel({ mode, target, onDone }: { mode: 'new' | 'merge'; t
 
       {!source.trim() ? (
         <div className="rounded-lg border border-line bg-recessed/60 p-4">
-          <p className="text-[13px] font-medium">Any subject works</p>
-          <p className="mt-1 text-[13px] text-ink-muted">
-            Use <code className="font-mono text-[12px]">#</code> for the deck title, <code className="font-mono text-[12px]">##</code> for topics and{' '}
-            <code className="font-mono text-[12px]">###</code> for each question, then tick the right option with <code className="font-mono text-[12px]">[x]</code>. Questions can have 2 to 6 options. Challenges and traps are optional.
+          <p className="text-[0.8125rem] font-medium">Any subject works</p>
+          <p className="mt-1 text-[0.8125rem] text-ink-muted">
+            Use <code className="font-mono text-[0.75rem]">#</code> for the deck title, <code className="font-mono text-[0.75rem]">##</code> for topics and{' '}
+            <code className="font-mono text-[0.75rem]">###</code> for each question, then tick the right option with <code className="font-mono text-[0.75rem]">[x]</code>. Questions can have 2 to 6 options. Challenges and traps are optional.
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
             <Button size="sm" onClick={() => setSource(MARKDOWN_TEMPLATE)}>
@@ -159,11 +159,11 @@ export function ImportPanel({ mode, target, onDone }: { mode: 'new' | 'merge'; t
         <div aria-live="polite" className="space-y-3">
           {result.errors.length ? (
             <section className="rounded-lg border border-danger-line bg-danger-soft px-3.5 py-3">
-              <h3 className="flex items-center gap-2 text-[13px] font-semibold text-danger">
+              <h3 className="flex items-center gap-2 text-[0.8125rem] font-semibold text-danger">
                 <AlertTriangle className="size-4" aria-hidden />
                 {plural(result.errors.length, 'problem')} to fix before importing
               </h3>
-              <ul className="mt-2 space-y-1 text-[13px] text-ink">
+              <ul className="mt-2 space-y-1 text-[0.8125rem] text-ink">
                 {result.errors.slice(0, 8).map((e, i) => (
                   <li key={i}>
                     <span className="font-medium">{e.where}:</span> {e.message}
@@ -176,7 +176,7 @@ export function ImportPanel({ mode, target, onDone }: { mode: 'new' | 'merge'; t
           {deck ? (
             <section className="rounded-lg border border-line">
               <header className="flex flex-wrap items-baseline justify-between gap-2 border-b border-line px-3.5 py-2.5">
-                <h3 className="text-[13px] font-semibold">{mode === 'merge' ? 'Ready to add' : deck.title}</h3>
+                <h3 className="text-[0.8125rem] font-semibold">{mode === 'merge' ? 'Ready to add' : deck.title}</h3>
                 <p className="text-xs text-ink-muted">
                   {[plural(deck.questions.length, 'question'), plural(deck.challenges.length, 'challenge'), plural(deck.traps.length, 'trap')].join(' · ')} ·{' '}
                   {result.format === 'json' ? 'JSON' : 'Markdown'}
@@ -184,7 +184,7 @@ export function ImportPanel({ mode, target, onDone }: { mode: 'new' | 'merge'; t
               </header>
               <ul className="divide-y divide-line">
                 {counts.map(({ topic, questions, challenges, traps }) => (
-                  <li key={topic.id} className={`accent-${topic.accent} flex items-center gap-2.5 px-3.5 py-2 text-[13px]`}>
+                  <li key={topic.id} className={`accent-${topic.accent} flex items-center gap-2.5 px-3.5 py-2 text-[0.8125rem]`}>
                     <TopicEmblem topic={topic} size={22} />
                     <span className="min-w-0 flex-1 truncate font-medium">{topic.name}</span>
                     <span className="text-xs whitespace-nowrap text-ink-muted tabular">

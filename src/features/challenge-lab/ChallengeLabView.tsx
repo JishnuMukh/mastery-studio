@@ -71,7 +71,7 @@ export function ChallengeLabView() {
       <aside aria-label="Challenge list" className={cn('w-full shrink-0 flex-col border-r border-line bg-canvas lg:flex lg:w-[272px] xl:w-[320px]', selected ? 'hidden' : 'flex')}>
         <div className="space-y-3 border-b border-line px-4 pt-5 pb-4">
           <div className="flex items-baseline justify-between">
-            <h1 className="text-[15px] font-semibold tracking-[-0.01em]">Challenge Lab</h1>
+            <h1 className="text-[0.9375rem] font-semibold tracking-[-0.01em]">Challenge Lab</h1>
             <span className="text-xs text-ink-muted tabular">
               {filtered.length} of {deck.challenges.length}
             </span>
@@ -87,7 +87,7 @@ export function ChallengeLabView() {
                   aria-pressed={on}
                   onClick={() => update({ topic: t.id === 'all' ? null : t.id })}
                   className={cn(
-                    'inline-flex h-7 items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium transition-colors',
+                    'inline-flex h-7 pointer-coarse:h-11 pointer-coarse:px-3.5 items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium transition-colors',
                     on ? 'border-ink bg-ink text-canvas' : 'border-line text-ink-muted hover:border-line-strong hover:text-ink',
                   )}
                 >

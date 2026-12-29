@@ -86,7 +86,7 @@ function PaletteBody({ close }: { close: () => void }) {
         <Command.Input
           autoFocus
           placeholder="Search views, topics, modes and actions…"
-          className="h-13 w-full bg-transparent text-[15px] text-ink outline-none placeholder:text-ink-faint focus-visible:outline-none"
+          className="h-13 w-full bg-transparent text-[0.9375rem] text-ink outline-none placeholder:text-ink-faint focus-visible:outline-none"
         />
         <Kbd>Esc</Kbd>
       </div>

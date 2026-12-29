@@ -1,4 +1,4 @@
-import { motion } from 'motion/react'
+import { motion, useReducedMotion } from 'motion/react'
 import { cn } from '@/lib/cn'
 
 /** Slightly uneven strokes, the same every time. */
@@ -6,6 +6,7 @@ const wobble = (i: number, k: number) => Math.sin(i * 12.9898 + k * 78.233) * 1.
 
 /** The daily goal as pencil tallies in fives: the fifth stroke crosses the other four. */
 export function TallyMarks({ value, goal, className, height = 34 }: { value: number; goal: number; className?: string; height?: number }) {
+  const reduced = useReducedMotion()
   const shown = Math.min(value, goal)
   const groups = Math.ceil(goal / 5)
   return (
@@ -29,7 +30,7 @@ export function TallyMarks({ value, goal, className, height = 34 }: { value: num
                       d={d}
                       stroke="currentColor"
                       strokeWidth={3.4}
-                      initial={{ pathLength: 0 }}
+                      initial={reduced ? false : { pathLength: 0 }}
                       animate={{ pathLength: 1 }}
                       transition={{ duration: 0.22, delay: Math.min(i, 5) * 0.03, ease: [0.16, 1, 0.3, 1] }}
                     />

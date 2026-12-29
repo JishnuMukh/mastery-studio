@@ -68,7 +68,7 @@ export function SegmentedControl<T extends string>({ options, value, onChange, l
             className={cn(
               'relative inline-flex min-w-0 items-center justify-center gap-1.5 rounded-md font-medium whitespace-nowrap transition-colors duration-150',
               stretch && 'flex-1',
-              size === 'sm' ? 'h-7 px-2.5 text-[13px]' : 'h-8 px-3 text-[13px]',
+              size === 'sm' ? 'h-7 px-2.5 text-[0.8125rem] pointer-coarse:h-10' : 'h-8 px-3 text-[0.8125rem] pointer-coarse:h-10',
               selected ? 'text-ink' : 'text-ink-muted hover:text-ink',
             )}
           >

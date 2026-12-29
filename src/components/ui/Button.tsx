@@ -14,11 +14,11 @@ const variants: Record<Variant, string> = {
 }
 
 const sizes: Record<Size, string> = {
-  sm: 'h-8 px-2.5 text-[13px] gap-1.5',
-  md: 'h-9 px-3.5 text-sm gap-2',
-  lg: 'h-11 px-5 text-[15px] gap-2',
-  icon: 'size-9',
-  'icon-sm': 'size-8',
+  sm: 'h-8 pointer-coarse:min-h-11 px-2.5 text-[0.8125rem] gap-1.5',
+  md: 'h-9 pointer-coarse:min-h-11 px-3.5 text-sm gap-2',
+  lg: 'h-11 px-5 text-[0.9375rem] gap-2',
+  icon: 'size-9 pointer-coarse:size-11',
+  'icon-sm': 'size-8 pointer-coarse:size-11',
 }
 
 export interface ButtonProps extends ComponentProps<'button'> {

@@ -23,9 +23,9 @@ function Curves({ layers, stroke, width, small, id }: { layers: DrawnLayer[]; st
     const ref = `${id}-${i}`
     return (
       <g key={ref} fill="none" stroke={stroke} strokeWidth={width} strokeLinejoin="round">
-        <path id={ref} d={layer.d} transform={`rotate(${rotations[0] ?? 0})`} />
+        <path pathLength={1} id={ref} d={layer.d} transform={`rotate(${rotations[0] ?? 0})`} />
         {rotations.slice(1).map((r) => (
-          <path key={r} d={layer.d} transform={`rotate(${r})`} />
+          <path pathLength={1} key={r} d={layer.d} transform={`rotate(${r})`} />
         ))}
       </g>
     )
@@ -59,8 +59,8 @@ export function Seal({ design, accent = 'ochre', size = 120, className, ghost, l
       <circle r="107.5" fill={ground} stroke={ghost ? 'var(--line-strong)' : rare || gilt ? 'var(--gold)' : 'var(--accent-line)'} strokeWidth={small ? 2 : 1.4} />
       {small ? null : (
         <g fill="none" stroke={inkA} strokeWidth={width} opacity={0.75}>
-          <path d={RIM_A} />
-          <path d={RIM_B} />
+          <path pathLength={1} d={RIM_A} />
+          <path pathLength={1} d={RIM_B} />
         </g>
       )}
       <Curves layers={first} stroke={inkA} width={width} small={small} id={`${id}a`} />

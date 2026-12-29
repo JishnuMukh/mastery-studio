@@ -5,8 +5,8 @@ import { shiftDay } from '@/lib/day'
 import { useRewards } from '@/features/rewards/RewardsProvider'
 
 const STATES: { id: MemoryState; label: string; hint: string; fill: string }[] = [
-  { id: 'solid', label: 'Solid', hint: 'right again after a week or more', fill: 'var(--pigment)' },
-  { id: 'learning', label: 'Learning', hint: 'right lately, still settling', fill: 'color-mix(in oklch, var(--pigment) 48%, var(--surface))' },
+  { id: 'solid', label: 'Solid', hint: 'remembered on several separate days', fill: 'var(--pigment)' },
+  { id: 'learning', label: 'Learning', hint: 'right lately, still settling', fill: 'color-mix(in oklab, var(--pigment) 48%, var(--surface))' },
   { id: 'slipped', label: 'Slipped', hint: 'wrong the last time', fill: 'var(--danger)' },
   { id: 'new', label: 'Not seen', hint: 'never answered', fill: 'var(--recessed-strong)' },
 ]
@@ -15,7 +15,7 @@ const weekday = new Intl.DateTimeFormat(undefined, { weekday: 'short' })
 export function MemoryPanel() {
   const { deck, attempts } = useStudy()
   const { today } = useRewards()
-  const load = useMemo(() => workload(deck, buildMemory(deck, attempts), Date.now()), [deck, attempts])
+  const load = useMemo(() => workload(deck, buildMemory(deck, attempts), Date.now()), [deck, attempts, today])
   const total = Math.max(deck.questions.length, 1)
   const peak = Math.max(...load.forecast, 1)
   return (
@@ -31,7 +31,7 @@ export function MemoryPanel() {
             <div key={s.id} className="flex items-baseline gap-2.5">
               <span className="size-2.5 shrink-0 translate-y-px rounded-[3px]" style={{ background: s.fill }} aria-hidden />
               <dt className="flex-1">
-                <span className="font-medium">{s.label}</span> <span className="text-[13px] text-ink-muted">{s.hint}</span>
+                <span className="font-medium">{s.label}</span> <span className="text-[0.8125rem] text-ink-muted">{s.hint}</span>
               </dt>
               <dd className="font-medium tabular">{load.counts[s.id]}</dd>
             </div>
@@ -39,7 +39,7 @@ export function MemoryPanel() {
         </dl>
       </div>
       <figure>
-        <figcaption className="text-[13px] text-ink-muted">Due for review</figcaption>
+        <figcaption className="text-[0.8125rem] text-ink-muted">Due for review</figcaption>
         <ol className="mt-3 grid h-32 grid-cols-7 items-end gap-2">
           {load.forecast.map((n, i) => (
             <li key={i} className="flex h-full flex-col items-center justify-end gap-1.5 text-xs">

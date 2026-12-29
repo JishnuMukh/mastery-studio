@@ -53,7 +53,7 @@ export function TrapEntry({ trap, compact, highlighted }: { trap: Trap; compact:
               size="sm"
               aria-pressed={reviewed}
               onClick={() => {
-                if (!reviewed) record({ type: 'trap', key: `trap:${deck.id}:${trap.id}` }, topic?.accent ?? 'ochre')
+                if (!reviewed) record({ type: 'trap', key: `trap:${deck.id}:${trap.id}` }, topic)
                 toggleTrapReviewed(trap.id)
               }}
               className={cn(reviewed && 'border-success-line bg-success-soft text-success hover:border-success-line hover:bg-success-soft')}
@@ -74,14 +74,14 @@ export function TrapEntry({ trap, compact, highlighted }: { trap: Trap; compact:
               <CircleX className="size-3.5" aria-hidden />
               Common misconception
             </p>
-            <p className="mt-1.5 text-[15px] leading-snug text-ink-muted">{typeset(trap.misconception)}</p>
+            <p className="mt-1.5 text-[0.9375rem] leading-snug text-ink-muted">{typeset(trap.misconception)}</p>
           </div>
           <div className="bg-surface px-4 py-3.5">
             <p className="flex items-center gap-1.5 text-xs font-semibold text-success">
               <CircleCheck className="size-3.5" aria-hidden />
               Correct interpretation
             </p>
-            <p className="mt-1.5 text-[15px] leading-snug font-medium text-ink">{typeset(trap.correction)}</p>
+            <p className="mt-1.5 text-[0.9375rem] leading-snug font-medium text-ink">{typeset(trap.correction)}</p>
           </div>
         </div>
 
@@ -95,7 +95,7 @@ export function TrapEntry({ trap, compact, highlighted }: { trap: Trap; compact:
                   focusQuestion(related.id)
                   navigate(`/arena?topic=${related.topicId}`)
                 }}
-                className="group mt-4 flex max-w-full items-center gap-2 text-left text-[13px] text-ink-muted hover:text-ink"
+                className="group mt-4 flex max-w-full items-center gap-2 text-left text-[0.8125rem] text-ink-muted hover:text-ink"
               >
                 <CornerDownRight className="size-4 shrink-0 text-ink-faint" aria-hidden />
                 <span className="shrink-0 font-medium text-ink">Practise the related question</span>

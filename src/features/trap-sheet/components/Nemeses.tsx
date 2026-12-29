@@ -45,7 +45,7 @@ export function Nemeses({ className }: { className?: string }) {
             <li key={q.id} className="flex items-center gap-3 py-3 text-sm">
               {topic ? <TopicEmblem topic={topic} size={24} className={`accent-${topic.accent}`} /> : null}
               <span className="line-clamp-2 min-w-0 flex-1">{q.prompt}</span>
-              <span className="shrink-0 text-[13px] text-ink-muted tabular">{memory.get(q.id)?.misses} misses</span>
+              <span className="shrink-0 text-[0.8125rem] text-ink-muted tabular">{memory.get(q.id)?.misses} misses</span>
             </li>
           )
         })}

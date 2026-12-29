@@ -24,6 +24,8 @@ export interface Memory {
   lastAt: number
   lastDay: string
   dueDay: string
+  /** Day of the latest right answer. */
+  rightDay: string | null
   /** Missed at least three times and not yet remembered twice since. */
   nemesis: boolean
 }
@@ -59,7 +61,7 @@ export function advance(prev: Memory | undefined, a: Pick<Attempt, 'questionId' 
     step = prev.step
     dueDay = prev.dueDay
   }
-  return { questionId: a.questionId, seen: (prev?.seen ?? 0) + 1, misses, step, lastCorrect: a.correct, lastAt: a.at, lastDay: day, dueDay, nemesis: misses >= NEMESIS_MISSES && step < 2 }
+  return { questionId: a.questionId, seen: (prev?.seen ?? 0) + 1, misses, step, lastCorrect: a.correct, lastAt: a.at, lastDay: day, dueDay, nemesis: misses >= NEMESIS_MISSES && step < 2, rightDay: a.correct ? day : (prev?.rightDay ?? null) }
 }
 
 /** Memory for every answered question in one deck. */
@@ -105,6 +107,14 @@ export function workload(deck: Deck, memory: Map<string, Memory>, now: number, t
   out.due.sort((a, b) => at(a).dueDay.localeCompare(at(b).dueDay))
   out.nemeses.sort((a, b) => at(b).misses - at(a).misses)
   return out
+}
+
+/** What the next day of study will bring back. */
+export function comingTomorrow(deck: Deck, memory: Map<string, Memory>, now: number): { count: number; nemeses: number } {
+  const next = shiftDay(dayKey(now), 1)
+  const back = deck.questions.map((q) => memory.get(q.id)).filter((m): m is Memory => m !== undefined && m.dueDay <= next)
+  // A nemesis answered right once falls with the next right answer.
+  return { count: back.length, nemeses: back.filter((m) => m.nemesis && m.lastCorrect).length }
 }
 
 /* ---------- Building sets ---------- */
@@ -175,17 +185,20 @@ export function buildDailySet(deck: Deck, attempts: Attempt[], options: { size: 
   }
   const fresh = shuffle(load.fresh, random).sort((a, b) => accuracy(a.topicId) - accuracy(b.topicId) || rank[a.difficulty] - rank[b.difficulty])
 
-  take(load.slipped, 'slipped', Math.ceil(size * 0.4))
+  // Today's own misses do not add to the day's count again, so they only fill what nothing else can.
+  const slips = load.slipped.filter((q) => memory.get(q.id)!.lastDay !== today)
+  take(slips, 'slipped', Math.ceil(size * 0.4))
   take(load.due, 'due', Math.ceil(size * 0.5))
   take(fresh, 'fresh', size)
   take(load.due, 'due', size)
-  take(load.slipped, 'slipped', size)
+  take(slips, 'slipped', size)
   // Nothing else left: review early, shakiest first, but never what was already right today.
   if (picked.size < size) {
     const early = deck.questions
       .filter((q) => (topicId === 'all' || q.topicId === topicId) && memory.has(q.id) && memory.get(q.id)!.lastDay !== today)
       .sort((a, b) => memory.get(a.id)!.step - memory.get(b.id)!.step || memory.get(a.id)!.dueDay.localeCompare(memory.get(b.id)!.dueDay))
     take(early, 'early', size)
+    take(load.slipped, 'slipped', size)
   }
 
   const kinds = [...picked.values()]

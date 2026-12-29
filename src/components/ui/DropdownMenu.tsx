@@ -26,7 +26,7 @@ export function MenuContent({ className, sideOffset = 6, align = 'end', ...props
 }
 
 const itemBase =
-  'relative flex cursor-default select-none items-center gap-2.5 rounded-md px-2 py-1.5 outline-none data-[highlighted]:bg-recessed data-[disabled]:opacity-45 [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-ink-muted'
+  'relative flex cursor-default select-none items-center gap-2.5 rounded-md px-2 py-1.5 pointer-coarse:py-3 outline-none data-[highlighted]:bg-recessed data-[disabled]:opacity-45 [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-ink-muted'
 
 export function MenuItem({ className, ...props }: ComponentProps<typeof DM.Item>) {
   return <DM.Item className={cn(itemBase, className)} {...props} />

@@ -1,7 +1,9 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { useLocation, useOutlet } from 'react-router'
+import { useEffect } from 'react'
+import { useLocation, useNavigationType, useOutlet } from 'react-router'
 import { CommandPalette } from '@/components/command/CommandPalette'
 import { InkFlight } from '@/features/rewards/components/InkFlight'
+import { navItems } from '@/components/navigation/navItems'
 import { MobileNav } from './MobileNav'
 import { Sidebar } from './Sidebar'
 import { TopBar } from './TopBar'
@@ -9,6 +11,11 @@ import { TopBar } from './TopBar'
 export function AppShell() {
   const location = useLocation()
   const outlet = useOutlet()
+  const navigation = useNavigationType()
+  const page = navItems.find((n) => location.pathname.startsWith(n.to))?.label
+  useEffect(() => {
+    document.title = page ? `${page} · Mastery Studio B` : 'Mastery Studio B'
+  }, [page])
   return (
     <div className="flex min-h-dvh">
       <a
@@ -21,7 +28,8 @@ export function AppShell() {
       <div className="flex min-w-0 flex-1 flex-col">
         <TopBar />
         <main id="main" tabIndex={-1} className="flex min-w-0 flex-1 flex-col pb-[calc(60px+env(safe-area-inset-bottom))] focus:outline-none md:pb-0">
-          <AnimatePresence mode="wait" initial={false}>
+          {/* A new screen starts at its top; going back leaves the scroll to the browser. */}
+          <AnimatePresence mode="wait" initial={false} onExitComplete={() => navigation !== 'POP' && !location.hash && window.scrollTo(0, 0)}>
             <motion.div
               key={location.pathname}
               className="flex min-w-0 flex-1 flex-col"

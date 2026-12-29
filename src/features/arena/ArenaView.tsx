@@ -1,5 +1,5 @@
 import { BookmarkPlus, CircleCheck, ListPlus, SearchX } from 'lucide-react'
-import { useEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 import { useSearchParams } from 'react-router'
 import { useStudy } from '@/app/providers/StudyProvider'
 import { EmptyState } from '@/components/shared/EmptyState'
@@ -53,12 +53,23 @@ export function ArenaView() {
   useTopicParam()
   useArenaKeyboard(true)
 
+  // Each question, and the result, starts in view: scroll back up to the strip, never down to it.
+  const strip = useRef<HTMLDivElement>(null)
+  const place = `${session.key}|${session.index}|${session.completedAt !== null}`
+  const lastPlace = useRef(place)
+  useLayoutEffect(() => {
+    if (lastPlace.current === place) return
+    lastPlace.current = place
+    const top = strip.current ? strip.current.getBoundingClientRect().top + window.scrollY - 56 : 0
+    if (window.scrollY > top) window.scrollTo(0, Math.max(top, 0))
+  }, [place])
+
   const empty = session.questionIds.length === 0
   const done = session.completedAt !== null
 
   return (
     <div data-arena className="flex flex-1 flex-col">
-      <ArenaToolbar />
+      <ArenaToolbar key={session.key} />
       {empty ? (
         <div className="border-t border-line">
           {deck.questions.length === 0 ? (
@@ -124,6 +135,7 @@ export function ArenaView() {
         </div>
       ) : (
         <>
+          <div ref={strip} aria-hidden />
           <SessionStrip />
           <div className="mx-auto flex w-full max-w-[76rem] flex-1 gap-12 px-4 pt-8 pb-28 sm:pt-10 md:pb-16 lg:px-10">
             <div className="min-w-0 flex-1">

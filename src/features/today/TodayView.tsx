@@ -10,10 +10,11 @@ import { useDeckEditor } from '@/features/decks/DeckEditorProvider'
 import { Seal, BlankSeal } from '@/features/rewards/components/Seal'
 import { SealPress } from '@/features/rewards/components/SealPress'
 import { StreakWeek } from '@/features/rewards/components/StreakWeek'
+import { Tomorrow } from '@/features/rewards/components/Tomorrow'
 import { TallyMarks } from '@/features/rewards/components/TallyMarks'
 import { INK_COLORS, levelFor, nextInkColor, rankFor } from '@/features/rewards/model/ink'
 import { buildDailySet, buildMemory, workload } from '@/features/rewards/model/memory'
-import { questProgress, questText, QUEST_INK, type QuestKind } from '@/features/rewards/model/quests'
+import { questProgress, questInk, questText, type QuestKind } from '@/features/rewards/model/quests'
 import { SEALS, sealById, drawSeal } from '@/features/rewards/model/seals'
 import { GOALS, streakInput, streakOf } from '@/features/rewards/model/state'
 import { STREAK_MIN, studiedInLast } from '@/features/rewards/model/streak'
@@ -25,6 +26,7 @@ import type { StudyMode } from '@/types/deck'
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
 const dateLine = new Intl.DateTimeFormat(undefined, { weekday: 'long', day: 'numeric', month: 'long' })
+const shortDate = new Intl.DateTimeFormat(undefined, { weekday: 'short', day: 'numeric', month: 'short' })
 
 /** "4 to fix, 3 due for review and 3 new" */
 function describeSet(set: { slipped: number; due: number; fresh: number; early: number }) {
@@ -39,14 +41,13 @@ function describeSet(set: { slipped: number; due: number; fresh: number; early: 
 
 export function TodayView() {
   const { deck } = useStudy()
-  const { state } = useRewards()
   return (
     <div className="mx-auto w-full max-w-[76rem] px-4 pt-6 pb-16 lg:px-10 lg:pt-8">
       <h1 className="sr-only">Today</h1>
       <div className="grid gap-x-12 gap-y-9 lg:grid-cols-[minmax(0,1.65fr)_minmax(17rem,1fr)]">
         <div className="min-w-0 space-y-9">
           <DailyPlate />
-          {state.pending.length ? <SealPress primary={false} /> : null}
+          <SealPress primary={false} />
           <Quests />
         </div>
         <div className="grid min-w-0 content-start gap-9 sm:grid-cols-2 lg:grid-cols-1">
@@ -93,11 +94,14 @@ function DailyPlate() {
 
   return (
     <section aria-labelledby="daily-heading" className="relative isolate overflow-hidden rounded-2xl bg-[var(--plate)] px-5 py-6 text-plate-fg [--plate:var(--pigment)] sm:px-8 sm:py-8 dark:[--plate:var(--pigment-deep)]">
-      <Engraving className="absolute top-1/2 -right-44 -z-10 size-[30rem] -translate-y-1/2 opacity-25 [mask-image:linear-gradient(to_right,transparent_12%,black_52%)] sm:-right-24" id={plate.id} />
-      <div className="flex items-start justify-between gap-4 text-[13px]">
-        <p className="font-medium">{dateLine.format(new Date(`${today}T12:00`))}</p>
+      <Engraving className="absolute top-1/2 -right-44 -z-10 size-[30rem] -translate-y-1/2 opacity-25 [mask-image:linear-gradient(to_right,transparent_38%,black_80%)] sm:-right-24 xl:[mask-image:linear-gradient(to_right,transparent_12%,black_52%)]" id={plate.id} />
+      <div className="flex items-start justify-between gap-4 text-[0.8125rem]">
+        <p className="font-medium whitespace-nowrap">
+          <span className="xl:hidden">{shortDate.format(new Date(`${today}T12:00`))}</span>
+          <span className="hidden xl:inline">{dateLine.format(new Date(`${today}T12:00`))}</span>
+        </p>
         {exam !== null && exam >= 0 ? (
-          <p className="flex items-center gap-1.5 font-medium">
+          <p className="flex items-center gap-1.5 font-medium whitespace-nowrap">
             <CalendarClock className="size-4" aria-hidden />
             {exam === 0 ? 'Exam today' : `${plural(exam, 'day')} to your exam`}
           </p>
@@ -106,7 +110,7 @@ function DailyPlate() {
       <h2 id="daily-heading" className="mt-7 max-w-[13ch] font-serif text-[2.6rem] leading-[1.02] tracking-[-0.02em] sm:text-[3.6rem]" style={{ fontVariationSettings: '"opsz" 72' }}>
         {heading}
       </h2>
-      <p className="mt-3 max-w-[34ch] text-[15px] leading-relaxed text-[color-mix(in_oklch,var(--plate-fg)_86%,var(--plate))]">
+      <p className="mt-3 max-w-[34ch] text-[0.9375rem] leading-relaxed text-[color-mix(in_oklch,var(--plate-fg)_86%,var(--plate))]">
         {empty
           ? `${deck.title} has no questions yet. Write a few or paste a batch, and your first daily set is ready.`
           : set.ids.length === 0
@@ -115,6 +119,7 @@ function DailyPlate() {
               ? `Another set is there if you want it: ${describeSet(set)}.`
               : `${describeSet(set)[0]!.toUpperCase()}${describeSet(set).slice(1)}. About ${plural(minutes, 'minute')}.`}
       </p>
+      {left === 0 && !empty ? <Tomorrow className="mt-3 max-w-[40ch] text-[0.9375rem] font-medium" pace={pace} /> : null}
       {empty ? null : <TallyMarks value={done} goal={goal} className="mt-7" />}
       <div className="mt-7 flex flex-wrap items-center gap-x-4 gap-y-3">
         {empty ? (
@@ -125,7 +130,7 @@ function DailyPlate() {
         {empty ? null : (
           <Menu>
             <MenuTrigger asChild>
-              <button type="button" className="rounded-md px-2 py-1.5 text-[13px] font-medium underline decoration-[color-mix(in_oklch,var(--plate-fg)_45%,transparent)] underline-offset-4 hover:decoration-current focus-visible:outline-plate-fg">
+              <button type="button" className="rounded-md px-2 py-1.5 pointer-coarse:py-3 text-[0.8125rem] font-medium underline decoration-[color-mix(in_oklch,var(--plate-fg)_45%,transparent)] underline-offset-4 hover:decoration-current focus-visible:outline-plate-fg">
                 Daily goal: {state.goal}
               </button>
             </MenuTrigger>
@@ -194,10 +199,10 @@ function Quests() {
   return (
     <section aria-labelledby="quests-heading">
       <div className="flex items-baseline justify-between gap-4">
-        <h2 id="quests-heading" className="text-[15px] font-semibold">
+        <h2 id="quests-heading" className="text-[0.9375rem] font-semibold">
           Today’s quests
         </h2>
-        <p className="text-[13px] text-ink-muted">{done.length === items.length ? 'All done' : 'Finish all of them to earn a seal'}</p>
+        <p className="text-[0.8125rem] text-ink-muted">{done.length === items.length ? 'All done' : 'Finish all of them to earn a seal'}</p>
       </div>
       <ul className="mt-3 divide-y divide-line border-y border-line">
         {items.map((quest, i) => {
@@ -210,7 +215,7 @@ function Quests() {
                   <Check className="size-3.5" strokeWidth={3} aria-hidden />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className={cn('block text-[15px]', finished ? 'text-ink-muted' : 'font-medium text-ink group-hover:underline group-hover:decoration-line-strong group-hover:underline-offset-4')}>
+                  <span className={cn('block text-[0.9375rem]', finished ? 'text-ink-muted' : 'font-medium text-ink group-hover:underline group-hover:decoration-line-strong group-hover:underline-offset-4')}>
                     {questText(quest)}
                     {finished ? <span className="sr-only"> (done)</span> : null}
                   </span>
@@ -223,11 +228,11 @@ function Quests() {
                   ) : null}
                 </span>
                 {!finished && quest.target > 1 ? (
-                  <span className="text-[13px] text-ink-muted tabular">
+                  <span className="text-[0.8125rem] text-ink-muted tabular">
                     {progress} of {quest.target}
                   </span>
                 ) : null}
-                <span className={cn('w-14 text-right text-[13px] font-semibold tabular', finished ? 'text-ink-faint' : 'text-pigment')}>+{QUEST_INK}</span>
+                <span className={cn('w-14 text-right text-[0.8125rem] font-semibold tabular', finished ? 'text-ink-faint' : 'text-pigment')}>+{questInk(quest)}</span>
               </button>
             </li>
           )
@@ -253,7 +258,7 @@ function Streak() {
         {studiedToday ? 'Today counts.' : `Answer ${need}${answers ? ' more' : ''} to count today.`} {month > 1 ? `You studied on ${month} of the last 30 days.` : null}
       </p>
       <StreakWeek className="mt-4 max-w-80" />
-      <p className="mt-3 text-[13px] text-ink-muted">
+      <p className="mt-3 text-[0.8125rem] text-ink-muted">
         {state.restDays
           ? `${plural(state.restDays, 'rest day')} saved. ${state.restDays === 1 ? 'It covers a day you miss.' : 'Each covers a day you miss.'}`
           : 'No rest days saved. Seven days in a row earns one.'}
@@ -286,7 +291,7 @@ function LevelBlock() {
           ))}
           {recent.length ? null : <BlankSeal size={48} />}
         </span>
-        <span className="text-[13px] text-ink-muted group-hover:text-ink">
+        <span className="text-[0.8125rem] text-ink-muted group-hover:text-ink">
           <span className="font-medium text-ink tabular">
             {state.seals.length} of {SEALS.length}
           </span>{' '}
@@ -321,7 +326,7 @@ function MoreWays() {
   ]
   return (
     <section aria-labelledby="ways-heading" className="mt-12">
-      <h2 id="ways-heading" className="text-[15px] font-semibold">
+      <h2 id="ways-heading" className="text-[0.9375rem] font-semibold">
         More ways to play
       </h2>
       <ul className="mt-3 divide-y divide-line border-y border-line">
@@ -330,9 +335,10 @@ function MoreWays() {
             <Icon className={cn('size-5 shrink-0', off ? 'text-ink-faint' : 'text-pigment')} aria-hidden />
             <h3 className={cn('w-32 shrink-0 font-serif text-[1.35rem] leading-none', off && 'text-ink-muted')}>{title}</h3>
             <p className="order-last basis-full pl-10 text-sm text-ink-muted sm:order-none sm:basis-auto sm:flex-1 sm:pl-0">{body}</p>
-            <span className="ml-auto text-[13px] text-ink-muted tabular">{note}</span>
+            <span className="ml-auto text-[0.8125rem] text-ink-muted tabular">{note}</span>
             <Button
               size="sm"
+              className="max-md:px-4"
               disabled={off}
               aria-label={`Play ${title}`}
               onClick={() => {

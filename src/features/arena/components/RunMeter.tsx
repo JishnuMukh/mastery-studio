@@ -19,8 +19,9 @@ export function RunMeter() {
     <Tip label={left ? `${left} more in a row for ×${RUN_TIERS[tier]!.multiplier} ink. A miss drops one step` : 'Top multiplier. A miss drops one step'}>
       <div
         tabIndex={0}
+        role="img"
         className={cn(
-          'flex h-8 shrink-0 items-center gap-2 rounded-full border px-2.5 text-[13px] transition-colors duration-300',
+          'flex h-8 shrink-0 items-center gap-2 rounded-full border px-2.5 text-[0.8125rem] transition-colors duration-300',
           tier === 3 ? 'border-gold-line bg-gold text-[oklch(0.24_0.03_70)]' : tier > 0 ? 'border-pigment bg-pigment text-pigment-fg' : 'border-line text-ink-muted',
         )}
         aria-label={`Run of ${run}, ink times ${multiplier}`}
@@ -30,7 +31,7 @@ export function RunMeter() {
           {run}
         </motion.span>
         {to ? (
-          <span className="flex gap-[3px]" aria-hidden>
+          <span className="hidden gap-[3px] sm:flex" aria-hidden>
             {Array.from({ length: to - from }, (_, i) => (
               <span key={i} className={cn('size-1.5 rounded-full bg-current transition-opacity', i < run - from ? 'opacity-100' : 'opacity-25')} />
             ))}
@@ -46,9 +47,9 @@ export function RunMeter() {
 export function Strikes() {
   const { misses, score } = useArena()
   return (
-    <div className="flex shrink-0 items-center gap-3">
-      <p className="text-[13px] text-ink-muted">
-        Score <span className="font-serif text-[1.35rem] leading-none text-ink tabular">{score}</span>
+    <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+      <p className="text-[0.8125rem] text-ink-muted">
+        <span className="max-sm:sr-only">Score</span> <span className="font-serif text-[1.35rem] leading-none text-ink tabular">{score}</span>
       </p>
       <span className="flex gap-1" role="img" aria-label={`${misses} of ${STRIKES} misses used`}>
         {Array.from({ length: STRIKES }, (_, i) => (
@@ -71,12 +72,12 @@ export function Strikes() {
 export function ChipCount() {
   const { chips } = useArena()
   return (
-    <p className="flex shrink-0 items-center gap-1.5 text-[13px] text-ink-muted">
+    <p className="flex shrink-0 items-center gap-1.5 text-[0.8125rem] text-ink-muted">
       <Coins className="size-4 text-gold-ink" aria-hidden />
       <motion.span key={chips} initial={{ y: -5, opacity: 0.4 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.22 }} className={cn('font-semibold tabular', chips < 0 ? 'text-danger' : 'text-ink')}>
         {chips}
       </motion.span>
-      {Math.abs(chips) === 1 ? 'chip' : 'chips'}
+      <span className="max-sm:sr-only">{Math.abs(chips) === 1 ? 'chip' : 'chips'}</span>
     </p>
   )
 }

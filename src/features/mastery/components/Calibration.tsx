@@ -60,7 +60,7 @@ export function Calibration() {
         ))}
       </dl>
       <p className="mt-4 text-sm font-medium">{reading}</p>
-      <p className="mt-1 text-[13px] text-ink-muted">The marks show how often you need to be right for each claim to pay.</p>
+      <p className="mt-1 text-[0.8125rem] text-ink-muted">The marks show how often you need to be right for each claim to pay.</p>
     </div>
   )
 }

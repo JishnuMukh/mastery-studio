@@ -16,7 +16,7 @@
 
   --ink: oklch(0.262 0.008 70);
   --ink-muted: oklch(0.47 0.01 72);
-  --ink-faint: oklch(0.585 0.01 72);
+  --ink-faint: oklch(0.51 0.01 72);
 
   --line: oklch(0.896 0.006 80);
   --line-strong: oklch(0.835 0.008 80);
@@ -40,7 +40,7 @@
   --editor: oklch(0.232 0.009 262);
   --editor-gutter: oklch(0.205 0.009 262);
   --editor-ink: oklch(0.9 0.008 85);
-  --editor-faint: oklch(0.56 0.012 262);
+  --editor-faint: oklch(0.62 0.012 262);
   --editor-line: oklch(0.31 0.01 262);
 
   --shadow-pop: 0 1px 0 oklch(0.2 0.01 70 / 0.04), 0 12px 32px -12px oklch(0.2 0.01 70 / 0.22);
@@ -49,18 +49,18 @@
 }
 
 .dark {
-  --canvas: oklch(0.172 0.005 266);
-  --surface: oklch(0.205 0.006 266);
-  --surface-raised: oklch(0.232 0.007 266);
-  --recessed: oklch(0.153 0.005 266);
-  --recessed-strong: oklch(0.138 0.005 266);
+  --canvas: oklch(0.172 0.008 68);
+  --surface: oklch(0.205 0.009 68);
+  --surface-raised: oklch(0.232 0.010 68);
+  --recessed: oklch(0.153 0.008 68);
+  --recessed-strong: oklch(0.138 0.008 68);
 
   --ink: oklch(0.925 0.006 85);
   --ink-muted: oklch(0.735 0.008 80);
-  --ink-faint: oklch(0.6 0.009 266);
+  --ink-faint: oklch(0.64 0.012 68);
 
-  --line: oklch(0.275 0.007 266);
-  --line-strong: oklch(0.345 0.009 266);
+  --line: oklch(0.275 0.010 68);
+  --line-strong: oklch(0.345 0.012 68);
 
   --primary: oklch(0.915 0.006 85);
   --primary-hover: oklch(0.985 0.004 85);
@@ -71,7 +71,7 @@
   --success: oklch(0.76 0.115 158);
   --success-soft: oklch(0.255 0.035 160);
   --success-line: oklch(0.42 0.07 158);
-  --danger: oklch(0.73 0.13 25);
+  --danger: oklch(0.74 0.135 34);
   --danger-soft: oklch(0.255 0.04 25);
   --danger-line: oklch(0.44 0.08 25);
   --caution: oklch(0.8 0.11 80);
@@ -81,7 +81,7 @@
   --editor: oklch(0.145 0.005 266);
   --editor-gutter: oklch(0.13 0.005 266);
   --editor-ink: oklch(0.9 0.007 85);
-  --editor-faint: oklch(0.5 0.01 266);
+  --editor-faint: oklch(0.6 0.01 266);
   --editor-line: oklch(0.25 0.007 266);
 
   --shadow-pop: 0 1px 0 oklch(0 0 0 / 0.2), 0 16px 40px -12px oklch(0 0 0 / 0.6);
@@ -101,7 +101,7 @@
 :root[data-ink='verdigris'] { --pigment: oklch(0.43 0.082 178); --pigment-hover: oklch(0.49 0.082 178); --pigment-deep: oklch(0.35 0.074 178); --pigment-soft: oklch(0.945 0.024 178); --pigment-line: oklch(0.8 0.034 178); --pigment-fg: oklch(0.985 0.006 178); }
 :root.dark[data-ink='verdigris'] { --pigment: oklch(0.74 0.095 178); --pigment-hover: oklch(0.80 0.095 178); --pigment-deep: oklch(0.36 0.071 178); --pigment-soft: oklch(0.26 0.036 178); --pigment-line: oklch(0.46 0.062 178); --pigment-fg: oklch(0.17 0.019 178); }
 :root[data-ink='oxblood'] { --pigment: oklch(0.4 0.135 12); --pigment-hover: oklch(0.46 0.135 12); --pigment-deep: oklch(0.32 0.122 12); --pigment-soft: oklch(0.945 0.024 12); --pigment-line: oklch(0.8 0.057 12); --pigment-fg: oklch(0.985 0.006 12); }
-:root.dark[data-ink='oxblood'] { --pigment: oklch(0.74 0.12 12); --pigment-hover: oklch(0.80 0.12 12); --pigment-deep: oklch(0.36 0.090 12); --pigment-soft: oklch(0.26 0.046 12); --pigment-line: oklch(0.46 0.078 12); --pigment-fg: oklch(0.17 0.024 12); }
+:root.dark[data-ink='oxblood'] { --pigment: oklch(0.68 0.145 356); --pigment-hover: oklch(0.74 0.145 356); --pigment-deep: oklch(0.36 0.090 12); --pigment-soft: oklch(0.26 0.046 12); --pigment-line: oklch(0.46 0.078 12); --pigment-fg: oklch(0.17 0.024 12); }
 :root[data-ink='sepia'] { --pigment: oklch(0.41 0.075 58); --pigment-hover: oklch(0.47 0.075 58); --pigment-deep: oklch(0.33 0.068 58); --pigment-soft: oklch(0.945 0.024 58); --pigment-line: oklch(0.8 0.032 58); --pigment-fg: oklch(0.985 0.006 58); }
 :root.dark[data-ink='sepia'] { --pigment: oklch(0.74 0.085 58); --pigment-hover: oklch(0.80 0.085 58); --pigment-deep: oklch(0.36 0.064 58); --pigment-soft: oklch(0.26 0.032 58); --pigment-line: oklch(0.46 0.055 58); --pigment-fg: oklch(0.17 0.017 58); }
 :root[data-ink='aubergine'] { --pigment: oklch(0.39 0.12 328); --pigment-hover: oklch(0.45 0.12 328); --pigment-deep: oklch(0.31 0.108 328); --pigment-soft: oklch(0.945 0.024 328); --pigment-line: oklch(0.8 0.050 328); --pigment-fg: oklch(0.985 0.006 328); }
@@ -265,7 +265,7 @@
 @keyframes ink-bloom {
   from { clip-path: circle(0% at 32px 50%); opacity: 0.9; }
   60% { opacity: 0.9; }
-  to { clip-path: circle(120% at 32px 50%); opacity: 1; }
+  to { clip-path: circle(150% at 32px 50%); opacity: 1; }
 }
 .ink-bloom { animation: ink-bloom 460ms cubic-bezier(0.16, 1, 0.3, 1) both; }
 
@@ -276,6 +276,9 @@
   70% { transform: scale(1.012); }
   100% { transform: none; }
 }
+/* Then the ink runs along the engraving. */
+@keyframes seal-ink { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.seal-press path { stroke-dasharray: 1; animation: seal-ink 900ms 220ms cubic-bezier(0.45, 0, 0.15, 1) both; }
 @keyframes seal-ring { from { transform: scale(0.92); opacity: 0.7; } to { transform: scale(1.42); opacity: 0; } }
 .seal-press { animation: seal-press 520ms cubic-bezier(0.3, 0, 0.2, 1) both; }
 .seal-ring { animation: seal-ring 620ms 210ms cubic-bezier(0.16, 1, 0.3, 1) both; }
@@ -283,8 +286,14 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* iPhones zoom the page when a focused field is smaller than this. Kept outside any layer so it wins over utilities. */
+@media (pointer: coarse) {
+  input, textarea, select { font-size: max(16px, 1rem); }
 }

@@ -1,9 +1,10 @@
+import { Check, ChevronDown, X } from 'lucide-react'
 import { Kbd, modKey } from '@/components/ui/Kbd'
 import { cn } from '@/lib/cn'
-import { formatPercent } from '@/lib/format'
 import { useStudy } from '@/app/providers/StudyProvider'
 import { useArena } from '../model/ArenaSessionProvider'
-import { markFor, responseFor, summarize, type QuestionMark } from '../model/session'
+import { markLabel } from './ProgressRuler'
+import { markFor, responseFor, type QuestionMark } from '../model/session'
 
 const cellTone: Record<QuestionMark, string> = {
   unanswered: 'border-line text-ink-muted hover:border-line-strong',
@@ -12,12 +13,11 @@ const cellTone: Record<QuestionMark, string> = {
   incorrect: 'border-danger-line bg-danger-soft text-danger',
 }
 
-/** Margin rail on wide screens: question map, live score and key legend. */
+/** Margin rail on wide screens: question map and key legend. */
 export function QuestionMap() {
   const { state } = useStudy()
   const { session, questionMap, goTo, current } = useArena()
   const optionCount = current?.options.length ?? 4
-  const summary = summarize(session, questionMap, Date.now())
   const done = session.completedAt !== null
   const wager = session.mode === 'wager'
 
@@ -37,7 +37,7 @@ export function QuestionMap() {
                 <button
                   type="button"
                   onClick={() => goTo(i)}
-                  aria-label={`Go to question ${i + 1}${bookmarked ? ', bookmarked' : ''}`}
+                  aria-label={`Go to question ${i + 1}, ${markLabel[mark]}${bookmarked ? ', bookmarked' : ''}`}
                   aria-current={current ? 'step' : undefined}
                   className={cn(
                     'relative grid h-9 w-full place-items-center rounded-md border font-mono text-xs tabular transition-colors',
@@ -46,6 +46,7 @@ export function QuestionMap() {
                   )}
                 >
                   {i + 1}
+                  {mark === 'correct' ? <Check className="absolute right-0.5 bottom-0.5 size-2.5" strokeWidth={3.5} aria-hidden /> : mark === 'incorrect' ? <X className="absolute right-0.5 bottom-0.5 size-2.5" strokeWidth={3.5} aria-hidden /> : null}
                   {bookmarked ? <span className="absolute top-0 right-1 h-2 w-1.5 bg-ink [clip-path:polygon(0_0,100%_0,100%_100%,50%_70%,0_100%)]" aria-hidden /> : null}
                 </button>
               </li>
@@ -55,23 +56,12 @@ export function QuestionMap() {
         {session.questionIds.length > 60 ? <p className="mt-2 text-xs text-ink-muted">and {session.questionIds.length - 60} more</p> : null}
       </section>
 
-      <section aria-label="Live score" className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-line bg-line">
-        {[
-          ['Answered', `${summary.answered}/${summary.total}`],
-          ['Accuracy', summary.answered ? formatPercent(summary.accuracy) : '—'],
-        ].map(([k, v]) => (
-          <div key={k} className="bg-surface px-3 py-2.5">
-            <p className="text-[11px] text-ink-faint">{k}</p>
-            <p className="font-mono text-[15px] font-medium tabular">{v}</p>
-          </div>
-        ))}
-      </section>
-
-      <section aria-labelledby="keys-heading">
-        <h2 id="keys-heading" className="text-xs font-medium text-ink-muted">
-          Keyboard
-        </h2>
-        <dl className="mt-2.5 space-y-2 text-[13px] text-ink-muted">
+      <details className="group">
+        <summary className="flex cursor-pointer list-none items-center gap-1.5 text-[0.8125rem] font-medium text-ink-muted hover:text-ink [&::-webkit-details-marker]:hidden">
+          Keyboard shortcuts
+          <ChevronDown className="size-3.5 transition-transform duration-200 group-open:rotate-180" aria-hidden />
+        </summary>
+        <dl className="mt-2.5 space-y-2 text-[0.8125rem] text-ink-muted">
           {(
             [
               [['1', String(optionCount)], 'Choose answer'],
@@ -97,7 +87,7 @@ export function QuestionMap() {
             </div>
           ))}
         </dl>
-      </section>
+      </details>
     </div>
   )
 }

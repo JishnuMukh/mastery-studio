@@ -111,12 +111,12 @@ function EditTabs({ deck, section, onSection }: { deck: Deck; section: EditSecti
           aria-selected={section === id}
           onClick={() => onSection(id)}
           className={cn(
-            'relative flex shrink-0 items-center gap-1.5 px-2.5 py-2.5 text-[13px] font-medium whitespace-nowrap text-ink-muted transition-colors hover:text-ink',
+            'relative flex shrink-0 items-center gap-1.5 px-2.5 py-2.5 text-[0.8125rem] font-medium whitespace-nowrap text-ink-muted transition-colors hover:text-ink',
             section === id && 'text-ink after:absolute after:inset-x-2 after:-bottom-px after:h-0.5 after:rounded-full after:bg-ink',
           )}
         >
           {label}
-          {count !== null ? <span className="rounded bg-recessed px-1 font-mono text-[11px] text-ink-muted tabular">{count}</span> : null}
+          {count !== null ? <span className="rounded bg-recessed px-1 font-mono text-[0.6875rem] text-ink-muted tabular">{count}</span> : null}
         </button>
       ))}
     </div>
@@ -251,7 +251,7 @@ function DetailsSection({ deck, onDeleted }: { deck: Deck; onDeleted: () => void
         </div>
 
         <fieldset className="space-y-2">
-          <legend className="mb-1 text-[13px] font-medium">Topics</legend>
+          <legend className="mb-1 text-[0.8125rem] font-medium">Topics</legend>
           <ul className="space-y-2">
             {topics.map((t, i) => {
               const used = usage(t.id)
@@ -291,7 +291,7 @@ function DetailsSection({ deck, onDeleted }: { deck: Deck; onDeleted: () => void
         </fieldset>
 
         {error ? (
-          <p role="alert" className="text-[13px] font-medium text-danger">
+          <p role="alert" className="text-[0.8125rem] font-medium text-danger">
             {error}
           </p>
         ) : null}
@@ -303,7 +303,7 @@ function DetailsSection({ deck, onDeleted }: { deck: Deck; onDeleted: () => void
       </form>
 
       <section className="space-y-3 border-t border-line pt-6">
-        <h3 className="text-[13px] font-semibold">Share or remove</h3>
+        <h3 className="text-[0.8125rem] font-semibold">Share or remove</h3>
         <div className="flex flex-wrap items-center gap-2">
           <Button onClick={exportDeck}>
             <Download aria-hidden />
@@ -335,7 +335,7 @@ function DetailsSection({ deck, onDeleted }: { deck: Deck; onDeleted: () => void
           )}
         </div>
         {confirmDelete ? (
-          <p role="alert" className="text-[13px] text-danger">
+          <p role="alert" className="text-[0.8125rem] text-danger">
             This deletes {count(deck.questions.length, 'question')}, {count(deck.challenges.length, 'challenge')}, {count(deck.traps.length, 'trap')} and every answer saved for this deck. It can&rsquo;t be undone; export a backup first if you might want it back.
           </p>
         ) : (

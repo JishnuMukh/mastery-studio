@@ -24,7 +24,7 @@ function Panel({ title, description, children, className }: { title: string; des
   const id = `panel-${title.replace(/\W+/g, '-').toLowerCase()}`
   return (
     <section aria-labelledby={id} className={cn('rounded-xl border border-line bg-surface p-5', className)}>
-      <h2 id={id} className="text-[13px] font-semibold">
+      <h2 id={id} className="text-[0.8125rem] font-semibold">
         {title}
       </h2>
       {description ? <p className="mt-0.5 text-xs text-ink-muted">{description}</p> : null}
@@ -92,7 +92,7 @@ export function MasteryView() {
 
       <section aria-label="Overall mastery" className="grid gap-8 rounded-xl border border-line bg-surface p-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] md:p-8">
         <div className="flex flex-col">
-          <p className="text-[13px] font-medium text-ink-muted">Overall accuracy</p>
+          <p className="text-[0.8125rem] font-medium text-ink-muted">Overall accuracy</p>
           <p className="mt-2 font-serif text-[5.5rem] leading-[0.9] tracking-[-0.03em] tabular" style={{ fontVariationSettings: '"opsz" 72' }}>
             {Math.round(snapshot.overall * 100)}
             <span className="text-[0.5em] text-ink-faint">%</span>
@@ -116,8 +116,8 @@ export function MasteryView() {
             ].map(([k, v, sub]) => (
               <div key={k}>
                 <dt className="text-xs text-ink-muted">{k}</dt>
-                <dd className="mt-0.5 text-[17px] font-semibold tracking-[-0.01em] tabular">{v}</dd>
-                <dd className="text-[11px] text-ink-faint">{sub}</dd>
+                <dd className="mt-0.5 text-[1.0625rem] font-semibold tracking-[-0.01em] tabular">{v}</dd>
+                <dd className="text-[0.6875rem] text-ink-faint">{sub}</dd>
               </div>
             ))}
           </dl>
@@ -142,7 +142,7 @@ export function MasteryView() {
 
       <section aria-labelledby="by-topic-heading" className="space-y-3">
         <div className="flex items-baseline justify-between">
-          <h2 id="by-topic-heading" className="text-[13px] font-semibold">
+          <h2 id="by-topic-heading" className="text-[0.8125rem] font-semibold">
             By topic
           </h2>
           <p className="text-xs text-ink-muted">Select a topic to practise it</p>
@@ -219,7 +219,7 @@ function RankList({ topics, snapshot, onPick, tone }: { topics: TopicMastery[]; 
                 <span className="block text-sm font-medium">{topic.name}</span>
                 <span className="block text-xs text-ink-muted">{reason}</span>
               </span>
-              <span className="font-mono text-[15px] font-medium tabular">{formatPercent(t.accuracy)}</span>
+              <span className="font-mono text-[0.9375rem] font-medium tabular">{formatPercent(t.accuracy)}</span>
               <span className="rounded-md border border-line px-2 py-1 text-xs font-medium text-ink-muted transition-colors group-hover:border-line-strong group-hover:text-ink">Practise</span>
             </button>
           </li>

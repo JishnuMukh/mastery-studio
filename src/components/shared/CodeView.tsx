@@ -5,10 +5,10 @@ export function CodeView({ code, language, className }: { code: string; language
   const lines = code.replace(/\n$/, '').split('\n')
   return (
     <figure className={cn('overflow-hidden rounded-lg border border-editor-line bg-editor text-editor-ink', className)}>
-      <figcaption className="flex items-center justify-between border-b border-editor-line px-3.5 py-1.5 text-[11px] font-medium text-editor-faint">
+      <figcaption className="flex items-center justify-between border-b border-editor-line px-3.5 py-1.5 text-[0.6875rem] font-medium text-editor-faint">
         <span translate="no">{language}</span>
       </figcaption>
-      <pre className="py-3 font-mono text-[13px] leading-[1.7]" translate="no">
+      <pre className="py-3 font-mono text-[0.8125rem] leading-[1.7]" translate="no">
         <code className="grid">
           {lines.map((line, i) => (
             <span key={i} className="grid grid-cols-[2.75rem_1fr] pr-4">

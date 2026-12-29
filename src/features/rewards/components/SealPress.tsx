@@ -1,6 +1,6 @@
-import { Stamp } from 'lucide-react'
+import { Stamp, Volume2 } from 'lucide-react'
 import { useReducedMotion } from 'motion/react'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Button } from '@/components/ui/Button'
 import { cn } from '@/lib/cn'
 import { sound } from '@/lib/sound'
@@ -55,14 +55,22 @@ type Result = { seal: SealDesign | null; accent: TopicAccent; reason: SealReason
 
 /** Turns a waiting seal into a pressed one. The learner makes the impression themselves. */
 export function SealPress({ className, primary = true }: { className?: string; primary?: boolean }) {
-  const { state, press } = useRewards()
+  const { state, press, setSound } = useRewards()
+  const card = useRef<HTMLElement>(null)
+  const name = useRef<HTMLHeadingElement>(null)
   const reduced = useReducedMotion()
   const [result, setResult] = useState<Result | null>(null)
   const waiting = state.pending[0]
+  // The button is gone once the last seal is pressed, so focus moves to what it became.
+  useEffect(() => {
+    if (result && !waiting) name.current?.focus({ preventScroll: true })
+  }, [result, waiting])
   if (!waiting && !result) return null
 
   function onPress() {
     if (!waiting) return
+    // Enter can press from further down the page; the reveal should be seen.
+    card.current?.scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' })
     const seal = press()
     setResult({ seal, accent: waiting.accent, reason: waiting.reason, count: state.seals.length + (seal ? 1 : 0) })
     window.setTimeout(sound.press, reduced ? 0 : 200)
@@ -71,7 +79,7 @@ export function SealPress({ className, primary = true }: { className?: string; p
 
   const special = result?.seal && (result.seal.rarity === 'rare' || result.seal.rarity === 'gilt')
   return (
-    <section aria-label="Seal" className={cn('flex flex-col items-center gap-5 rounded-xl border border-line bg-surface px-5 py-6 text-center sm:flex-row sm:text-left', className)}>
+    <section ref={card} aria-label="Seal" className={cn('scroll-my-24 flex flex-col items-center gap-5 rounded-xl border border-line bg-surface px-5 py-6 text-center sm:flex-row sm:text-left', className)}>
       <div className="relative grid size-40 shrink-0 place-items-center">
         {result?.seal ? (
           <>
@@ -93,14 +101,14 @@ export function SealPress({ className, primary = true }: { className?: string; p
         {result ? (
           result.seal ? (
             <>
-              <h3 className="font-serif text-[1.7rem] leading-tight tracking-[-0.01em]">{result.seal.name}</h3>
+              <h3 ref={name} tabIndex={-1} className="font-serif text-[1.7rem] leading-tight tracking-[-0.01em] outline-none">{result.seal.name}</h3>
               <p className="mt-1 text-sm text-ink-muted">
                 <span className={cn('font-semibold', special ? 'text-gold-ink' : 'text-ink')}>{rarityLabel[result.seal.rarity]}</span>, {reasonText[result.reason]}. That makes {result.count} of {SEALS.length}.
               </p>
             </>
           ) : (
             <>
-              <h3 className="font-serif text-[1.7rem] leading-tight">Your collection is complete</h3>
+              <h3 ref={name} tabIndex={-1} className="font-serif text-[1.7rem] leading-tight outline-none">Your collection is complete</h3>
               <p className="mt-1 text-sm text-ink-muted">Every seal is yours, so this one became {SPARE_INK} ink.</p>
             </>
           )
@@ -111,9 +119,22 @@ export function SealPress({ className, primary = true }: { className?: string; p
           </>
         )}
         {waiting ? (
-          <Button variant={primary ? 'primary' : 'secondary'} className="mt-4" onClick={onPress} data-finish-primary={primary ? '' : undefined}>
+          <Button variant={primary ? 'primary' : 'secondary'} size="lg" className="mt-4" onClick={onPress} data-finish-primary={primary ? '' : undefined}>
             <Stamp aria-hidden />
             {result ? `Press the next one (${state.pending.length})` : 'Press it'}
+          </Button>
+        ) : null}
+        {result && !state.sound && result.count <= 1 ? (
+          <Button
+            variant="ghost"
+            className="mt-3 -ml-3.5 max-sm:ml-0"
+            onClick={() => {
+              setSound(true)
+              window.setTimeout(sound.press, 60)
+            }}
+          >
+            <Volume2 aria-hidden />
+            Hear it: turn sound on
           </Button>
         ) : null}
       </div>

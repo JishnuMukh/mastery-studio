@@ -94,6 +94,8 @@ export interface EarnedSeal {
   at: number
   reason: SealReason
   accent: TopicAccent
+  /** Name of the topic being studied when it was earned. */
+  topic?: string
 }
 
 const ORDER: Rarity[] = ['common', 'fine', 'rare', 'gilt']

@@ -26,7 +26,7 @@ export function InkFlight() {
       const x = document.createElement('span')
       const y = document.createElement('span')
       x.className = 'absolute top-0 left-0 block'
-      y.className = `block rounded-full px-2 py-0.5 text-[13px] font-semibold tabular ${tier >= 3 ? 'bg-gold text-[oklch(0.24_0.03_70)]' : 'bg-pigment text-pigment-fg'}`
+      y.className = `block rounded-full px-2 py-0.5 text-[0.8125rem] font-semibold tabular ${tier >= 3 ? 'bg-gold text-[oklch(0.24_0.03_70)]' : 'bg-pigment text-pigment-fg'}`
       y.textContent = `+${amount}`
       x.append(y)
       root.append(x)
