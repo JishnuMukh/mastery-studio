@@ -15,6 +15,7 @@ import type { Attempt } from '@/types/progress'
  * Version B keeps its own database. Version A lives at the same web address
  * and uses `mastery-studio`, so sharing one would let either change the other.
  */
+// Named before the app became Testerday. Renaming it would lose everyone's saved progress.
 const DB_NAME = 'mastery-studio-b'
 const VERSION_A_DB = 'mastery-studio'
 const DB_VERSION = 1

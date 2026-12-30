@@ -86,7 +86,7 @@ export function RewardsProvider({ children }: { children: ReactNode }) {
     if (!ready || !copiedFromA || welcomed.current) return
     welcomed.current = true
     const { decks: d, attempts: n } = copiedFromA
-    notify(`Copied ${d} ${d === 1 ? 'deck' : 'decks'} and ${n} ${n === 1 ? 'answer' : 'answers'} from version A`)
+    notify(`Copied ${d} ${d === 1 ? 'deck' : 'decks'} and ${n} ${n === 1 ? 'answer' : 'answers'} from Mastery Studio`)
   }, [ready, copiedFromA, notify])
 
   // Pick the day's quests once there is a deck that can supply them.

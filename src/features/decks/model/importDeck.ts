@@ -17,7 +17,7 @@ export function importDeckText(source: string, options: NormalizeOptions & { for
     }
     // Accept a full app backup by importing its decks? No: backups go through Restore.
     if (typeof data === 'object' && data !== null && (data as Record<string, unknown>).app === 'mastery-studio') {
-      return { deck: null, errors: [{ where: 'File', message: 'This is a Mastery Studio backup. Use Backup & restore → Restore to load it.' }], warnings: [], format }
+      return { deck: null, errors: [{ where: 'File', message: 'This is a Testerday backup. Use Backup & restore → Restore to load it.' }], warnings: [], format }
     }
     return { ...normalizeDeck(data, options), format }
   }

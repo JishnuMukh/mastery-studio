@@ -1,15 +1,17 @@
-# Mastery Studio
+# Testerday
 
 An exam practice and revision app for any subject. Bring your own questions
 (paste Markdown or JSON, or write them in the app), practise them, and see your
 accuracy, pace and weakest topics. Everything is stored in your browser.
 
+The name is "test" plus "yesterday": what you missed yesterday comes back today.
+
 Two versions live side by side:
 
 | | Address | Code |
 |---|---|---|
-| **Version A**, the original | https://jishnumukh.github.io/mastery-studio/ | tag `version-a`, branch `main` |
-| **Version B**, built on A, adds the reward system | https://jishnumukh.github.io/mastery-studio/b/ | branch `version-b` |
+| **Version A**, the original, "Mastery Studio" | https://jishnumukh.github.io/mastery-studio/ | tag `version-a`, branch `main` |
+| **Version B**, now called "Testerday", built on A, adds the reward system | https://jishnumukh.github.io/mastery-studio/b/ | branch `version-b` |
 
 B copies your decks and answers from A the first time you open it. After that
 the two are separate: nothing you do in B changes A.

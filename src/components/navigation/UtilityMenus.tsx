@@ -138,7 +138,7 @@ export function SettingsMenu() {
         </MenuItem>
         {versionA ? (
           <MenuItem onSelect={() => window.location.assign(versionA)}>
-            <History aria-hidden /> Open version A
+            <History aria-hidden /> Open Mastery Studio
           </MenuItem>
         ) : null}
       </MenuContent>

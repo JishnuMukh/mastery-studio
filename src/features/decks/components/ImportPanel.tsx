@@ -143,11 +143,11 @@ export function ImportPanel({ mode, target, onDone }: { mode: 'new' | 'merge'; t
               <FileText aria-hidden />
               Start from the template
             </Button>
-            <Button size="sm" variant="ghost" onClick={() => download('mastery-studio-template.md', MARKDOWN_TEMPLATE, 'text/markdown')}>
+            <Button size="sm" variant="ghost" onClick={() => download('testerday-template.md', MARKDOWN_TEMPLATE, 'text/markdown')}>
               <Download aria-hidden />
               Markdown template
             </Button>
-            <Button size="sm" variant="ghost" onClick={() => download('mastery-studio-template.json', JSON_TEMPLATE, 'application/json')}>
+            <Button size="sm" variant="ghost" onClick={() => download('testerday-template.json', JSON_TEMPLATE, 'application/json')}>
               <Download aria-hidden />
               JSON template
             </Button>

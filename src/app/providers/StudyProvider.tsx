@@ -277,7 +277,7 @@ export function DeckGate({ children, fallback }: { children: ReactNode; fallback
       <main className="grid min-h-dvh place-items-center px-6 text-center">
         <div className="max-w-sm">
           <h1 className="font-serif text-[2rem] leading-tight">Your decks could not be opened</h1>
-          <p className="mt-2 text-[0.9375rem] text-ink-muted">They are still saved in this browser, and nothing has been changed. Close other tabs with Mastery Studio open, then try again.</p>
+          <p className="mt-2 text-[0.9375rem] text-ink-muted">They are still saved in this browser, and nothing has been changed. Close other tabs with Testerday open, then try again.</p>
           <Button variant="primary" className="mt-5" onClick={() => window.location.reload()}>
             Try again
           </Button>

@@ -11,6 +11,7 @@ import type { Attempt } from '@/types/progress'
  * decks, per-deck progress, answer history and preferences.
  * Version 1 came from the preview build, which only had sample decks.
  */
+/** The app's first name. Kept so backups made before the rename, and by version A, still restore. */
 export const BACKUP_APP = 'mastery-studio'
 export const BACKUP_VERSION = 2
 
@@ -71,7 +72,7 @@ function readAttempt(v: unknown, deckIds: Set<string>): Attempt | null {
 
 export function validateSnapshot(value: unknown): ParseResult {
   if (!isObject(value)) return { ok: false, error: 'The file does not contain a backup.' }
-  if (value.app !== BACKUP_APP) return { ok: false, error: 'This file was not created by Mastery Studio. To add questions, use Import deck instead.' }
+  if (value.app !== BACKUP_APP) return { ok: false, error: 'This file is not a Testerday backup. To add questions, use Import deck instead.' }
   if (value.version === 1) return { ok: false, error: 'This backup is from the preview version, which only had sample decks. There is nothing in it to restore.' }
   if (value.version !== BACKUP_VERSION) return { ok: false, error: `Backup version ${String(value.version)} is not supported by this version of the app.` }
   if (!Array.isArray(value.decks) || typeof value.exportedAt !== 'string') return { ok: false, error: 'The backup is missing its decks.' }
@@ -162,7 +163,7 @@ export function downloadJson(snapshot: BackupSnapshot) {
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
   a.href = url
-  a.download = `mastery-studio-backup-${snapshot.exportedAt.slice(0, 10)}.json`
+  a.download = `testerday-backup-${snapshot.exportedAt.slice(0, 10)}.json`
   document.body.append(a)
   a.click()
   a.remove()

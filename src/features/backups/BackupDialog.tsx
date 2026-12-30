@@ -167,7 +167,7 @@ function RestorePanel({ onDone }: { onDone: () => void }) {
     if (!file) return
     setFileName(file.name)
     if (file.size > 25_000_000) {
-      setResult({ ok: false, error: 'This file is larger than 25 MB, which is too big for a Mastery Studio backup.' })
+      setResult({ ok: false, error: 'This file is larger than 25 MB, which is too big for a Testerday backup.' })
       return
     }
     setResult(parseBackupJson(await file.text()))
@@ -175,7 +175,7 @@ function RestorePanel({ onDone }: { onDone: () => void }) {
 
   return (
     <div className="space-y-4">
-      <p className="text-sm text-ink-muted">Choose a backup file exported from Mastery Studio. You&rsquo;ll see what&rsquo;s inside before anything changes.</p>
+      <p className="text-sm text-ink-muted">Choose a backup file exported from Testerday or Mastery Studio. You&rsquo;ll see what&rsquo;s inside before anything changes.</p>
       <label
         htmlFor={inputId}
         className="flex cursor-pointer flex-col items-center gap-2 rounded-lg border border-dashed border-line-strong bg-recessed px-4 py-8 text-center transition-colors focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus hover:border-ink-faint"

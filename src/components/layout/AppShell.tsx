@@ -14,7 +14,7 @@ export function AppShell() {
   const navigation = useNavigationType()
   const page = navItems.find((n) => location.pathname.startsWith(n.to))?.label
   useEffect(() => {
-    document.title = page ? `${page} · Mastery Studio B` : 'Mastery Studio B'
+    document.title = page ? `${page} · Testerday` : 'Testerday'
   }, [page])
   return (
     <div className="flex min-h-dvh">

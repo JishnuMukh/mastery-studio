@@ -1,7 +1,7 @@
 import { ArchiveRestore, FilePlus2, FileUp, type LucideIcon } from 'lucide-react'
 import { motion } from 'motion/react'
 import { useLibrary } from '@/app/providers/StudyProvider'
-import { BrandMark } from '@/components/shared/BrandMark'
+import { BrandMark, Wordmark } from '@/components/shared/BrandMark'
 import { ThemeMenu } from '@/components/navigation/UtilityMenus'
 import { useBackup } from '@/features/backups/BackupProvider'
 import { useDeckEditor } from '@/features/decks/DeckEditorProvider'
@@ -31,9 +31,9 @@ export function Welcome() {
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="flex items-center justify-between px-5 py-4 sm:px-8">
-        <span className="flex items-center gap-2.5 text-[0.9375rem] font-semibold tracking-[-0.01em]">
+        <span className="flex items-center gap-2.5">
           <BrandMark size={26} />
-          Mastery Studio
+          <Wordmark />
         </span>
         <ThemeMenu />
       </header>
@@ -43,7 +43,7 @@ export function Welcome() {
             Practise for any exam, <span className="text-ink-muted italic">with your own material.</span>
           </h1>
           <p className="mt-4 max-w-[46ch] text-[0.9375rem] text-ink-muted">
-            Add a deck of questions for whatever you&rsquo;re studying. Mastery Studio tracks what you get right, how fast you are and which topics need work.
+            Add a deck of questions for whatever you&rsquo;re studying. Testerday brings back what you missed, and shows how fast you are and which topics need work.
           </p>
           <ul className="mt-8 space-y-2.5">
             {actions.map(({ icon: Icon, title, body, onClick, primary }) => (
