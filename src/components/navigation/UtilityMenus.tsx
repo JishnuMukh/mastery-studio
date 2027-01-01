@@ -103,8 +103,8 @@ export function ThemeMenu() {
   )
 }
 
-/** Version A keeps running at the site root; B lives in the /b/ folder beneath it. */
-const versionA = import.meta.env.BASE_URL.endsWith('/b/') ? import.meta.env.BASE_URL.slice(0, -2) : null
+/** Version A lives beside this app on the same GitHub Pages site. Local dev has no copy of it. */
+const versionA = import.meta.env.BASE_URL === '/testerday/' ? '/mastery-studio/' : null
 
 /** Sound, theme and the way back to version A. On phones it also holds backup. */
 export function SettingsMenu() {

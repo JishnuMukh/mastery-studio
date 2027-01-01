@@ -6,15 +6,17 @@ accuracy, pace and weakest topics. Everything is stored in your browser.
 
 The name is "test" plus "yesterday": what you missed yesterday comes back today.
 
-Two versions live side by side:
+**Live: https://jishnumukh.github.io/testerday/**
 
-| | Address | Code |
-|---|---|---|
-| **Version A**, the original, "Mastery Studio" | https://jishnumukh.github.io/mastery-studio/ | tag `version-a`, branch `main` |
-| **Version B**, now called "Testerday", built on A, adds the reward system | https://jishnumukh.github.io/mastery-studio/b/ | branch `version-b` |
+Testerday grew out of [Mastery Studio](https://github.com/JishnuMukh/mastery-studio),
+which is still live at https://jishnumukh.github.io/mastery-studio/. Testerday
+copies your decks and answers from it the first time you open it. After that the
+two are separate: nothing you do here changes Mastery Studio.
 
-B copies your decks and answers from A the first time you open it. After that
-the two are separate: nothing you do in B changes A.
+Testerday used to live at `/mastery-studio/b/`. Those links forward here. Both
+addresses are on the same site, so browsers keep the same saved progress. The
+database and backup ids still say `mastery-studio` for the same reason: renaming
+them would lose people's progress.
 
 ## Run
 
@@ -24,7 +26,7 @@ npm run dev            # http://localhost:5173
 npm run typecheck
 npm run build && npm run preview
 npm test               # reward and memory engine
-npm run deploy:b       # publish version B to /b/, leaving version A alone
+npm run deploy         # test, build and publish to GitHub Pages
 ```
 
 ## What it does
