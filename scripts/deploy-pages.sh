@@ -21,7 +21,7 @@ else
 fi
 trap 'git worktree remove --force "$WORKTREE" >/dev/null 2>&1 || true' EXIT
 
-git -C "$WORKTREE" rm -rfq --ignore-unmatch . >/dev/null
+git -C "$WORKTREE" rm -rfq --ignore-unmatch . ':!b' >/dev/null   # b/ forwards old Testerday links to /testerday/
 cp -R dist/. "$WORKTREE"/
 git -C "$WORKTREE" add -A
 if git -C "$WORKTREE" diff --cached --quiet; then
