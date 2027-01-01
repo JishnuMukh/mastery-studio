@@ -2,24 +2,17 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/mastery-studio/b/mark.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#f4f3f0" />
-    <meta name="description" content="Testerday: exam practice for any subject. What you missed yesterday comes back today." />
-    <title>Testerday</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Testerday has moved</title>
+    <link rel="canonical" href="https://jishnumukh.github.io/testerday/" />
     <script>
-      // Apply the saved theme before first paint to avoid a flash.
-      try {
-        var t = localStorage.getItem('ms-theme') || 'system';
-        var dark = t === 'dark' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
-        document.documentElement.classList.toggle('dark', dark);
-        document.documentElement.dataset.ink = localStorage.getItem('ms-b-ink') || 'ultramarine';
-      } catch (e) {}
+      // Same page, new address. Saved progress is shared because the site is the same.
+      var path = location.pathname.replace(/^\/mastery-studio\/b(?=\/|$)/, '/testerday').replace(/(index)?\.html$/, '')
+      location.replace(path + location.search + location.hash)
     </script>
-    <script type="module" crossorigin src="/mastery-studio/b/assets/index-CzDMeO5r.js"></script>
-    <link rel="stylesheet" crossorigin href="/mastery-studio/b/assets/index-0YwCnSnr.css">
+    <noscript><meta http-equiv="refresh" content="0; url=/testerday/" /></noscript>
   </head>
   <body>
-    <div id="root"></div>
+    <p>Testerday has moved to <a href="/testerday/">jishnumukh.github.io/testerday</a>.</p>
   </body>
 </html>
